@@ -34,6 +34,17 @@ object RequireThen {
     }
 
     @OptIn(ExperimentalContracts::class)
+    inline fun <A> requireNotNullThen(a: A?, crossinline message: (List<Int>) -> String, block: (A) -> Unit) {
+        contract {
+            returns() implies (a != null)
+        }
+
+        requireAllNotNullImpl(a, message = message)
+
+        block(a!!)
+    }
+
+    @OptIn(ExperimentalContracts::class)
     inline fun <A, B> requireAllNotNullThen(a: A?, b: B?, block: (A, B) -> Unit) {
         contract {
             returns() implies (a != null)
