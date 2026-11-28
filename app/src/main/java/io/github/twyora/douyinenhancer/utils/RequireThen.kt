@@ -4,8 +4,8 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
 object RequireThen {
-    @Suppress("FunctionName")
-    inline fun __requireAllNotNullImpl(
+    @PublishedApi
+    internal inline fun requireAllNotNullImpl(
         vararg candidates: Any?,
         crossinline message: (List<Int>) -> String = { indices ->
             "Require all not null failed: arguments at indices $indices must not be null."
@@ -28,7 +28,7 @@ object RequireThen {
             returns() implies (a != null)
         }
 
-        __requireAllNotNullImpl(a)
+        requireAllNotNullImpl(a)
 
         block(a!!)
     }
@@ -40,7 +40,7 @@ object RequireThen {
             returns() implies (b != null)
         }
 
-        __requireAllNotNullImpl(a, b)
+        requireAllNotNullImpl(a, b)
 
         block(a!!, b!!)
     }
@@ -52,7 +52,7 @@ object RequireThen {
             returns() implies (b != null)
         }
 
-        __requireAllNotNullImpl(a, b, message = message)
+        requireAllNotNullImpl(a, b, message = message)
 
         block(a!!, b!!)
     }
@@ -65,7 +65,7 @@ object RequireThen {
             returns() implies (c != null)
         }
 
-        __requireAllNotNullImpl(a, b, c)
+        requireAllNotNullImpl(a, b, c)
 
         block(a!!, b!!, c!!)
     }
@@ -78,7 +78,7 @@ object RequireThen {
             returns() implies (c != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, message = message)
+        requireAllNotNullImpl(a, b, c, message = message)
 
         block(a!!, b!!, c!!)
     }
@@ -92,7 +92,7 @@ object RequireThen {
             returns() implies (d != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d)
+        requireAllNotNullImpl(a, b, c, d)
 
         block(a!!, b!!, c!!, d!!)
     }
@@ -113,7 +113,7 @@ object RequireThen {
             returns() implies (d != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, message = message)
+        requireAllNotNullImpl(a, b, c, d, message = message)
 
         block(a!!, b!!, c!!, d!!)
     }
@@ -128,7 +128,7 @@ object RequireThen {
             returns() implies (e != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e)
+        requireAllNotNullImpl(a, b, c, d, e)
 
         block(a!!, b!!, c!!, d!!, e!!)
     }
@@ -151,7 +151,7 @@ object RequireThen {
             returns() implies (e != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, message = message)
 
         block(a!!, b!!, c!!, d!!, e!!)
     }
@@ -167,7 +167,7 @@ object RequireThen {
             returns() implies (f != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f)
+        requireAllNotNullImpl(a, b, c, d, e, f)
 
         block(a!!, b!!, c!!, d!!, e!!, f!!)
     }
@@ -192,7 +192,7 @@ object RequireThen {
             returns() implies (f != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, f, message = message)
 
         block(a!!, b!!, c!!, d!!, e!!, f!!)
     }
@@ -218,7 +218,7 @@ object RequireThen {
             returns() implies (g != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g)
+        requireAllNotNullImpl(a, b, c, d, e, f, g)
 
         block(a!!, b!!, c!!, d!!, e!!, f!!, g!!)
     }
@@ -245,7 +245,7 @@ object RequireThen {
             returns() implies (g != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, message = message)
 
         block(a!!, b!!, c!!, d!!, e!!, f!!, g!!)
     }
@@ -273,7 +273,7 @@ object RequireThen {
             returns() implies (h != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h)
 
         block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!)
     }
@@ -302,7 +302,7 @@ object RequireThen {
             returns() implies (h != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h, message = message)
 
         block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!)
     }
@@ -332,7 +332,7 @@ object RequireThen {
             returns() implies (i != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h, i)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h, i)
 
         block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!)
     }
@@ -363,7 +363,7 @@ object RequireThen {
             returns() implies (i != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, message = message)
 
         block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!)
     }
@@ -395,7 +395,7 @@ object RequireThen {
             returns() implies (j != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, j)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, j)
 
         block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!, j!!)
     }
@@ -428,20 +428,20 @@ object RequireThen {
             returns() implies (j != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, j, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, j, message = message)
 
         block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!, j!!)
     }
 
     inline fun requireAllNotNullThen(vararg values: Any?, block: (Array<Any>) -> Unit) {
-        __requireAllNotNullImpl(*values)
+        requireAllNotNullImpl(*values)
 
         @Suppress("UNCHECKED_CAST")
         block(values as Array<Any>)
     }
 
     inline fun requireAllNotNullThen(vararg values: Any?, crossinline message: (List<Int>) -> String, block: (Array<Any>) -> Unit) {
-        __requireAllNotNullImpl(*values, message = message)
+        requireAllNotNullImpl(*values, message = message)
 
         @Suppress("UNCHECKED_CAST")
         block(values as Array<Any>)
