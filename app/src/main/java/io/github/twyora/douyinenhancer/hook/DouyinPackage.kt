@@ -2707,7 +2707,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
 
                 absTask = absTask {
                     runCatching {
-                        val absTaskClassData = this@apply.downLoadExecutor.execute.parameters.valuesListOrNull.firstOrNull()?.let {
+                        val absTaskClassData = this@apply.downLoadExecutor.execute.parameters.valuesListOrNull?.firstOrNull()?.let {
                             bridge.getClassData(it)
                         }
                         val getTargetFilePathsMethodData = absTaskClassData?.let {
