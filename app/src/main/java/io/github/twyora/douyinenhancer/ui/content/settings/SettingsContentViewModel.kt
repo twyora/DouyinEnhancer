@@ -307,6 +307,10 @@ class SettingsContentViewModel : ViewModel() {
             sendSnack(SnackEvent(R.string.untrusted_obfuscation_map))
         }
 
+        YukiHook.Module.sharedFiles.writeBytes(
+            HookInfoFiles.HOOK_INFO_PRESET_FILE_NAME,
+            customHookInfoBytes
+        )
         ConfigManager.module.hookInfoGeneration.value++
     }
 

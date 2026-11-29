@@ -1,0 +1,1227 @@
+{
+  "hookInfo": {
+    "host_version_code": 380801,
+    "comment_image_struct": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.comment.model.CommentImageStruct"
+      },
+      "origin_url": {
+        "name": "originUrl"
+      },
+      "download_url": {
+        "name": "downloadUrl"
+      },
+      "get_download_url": {
+        "name": "LIZ"
+      }
+    },
+    "url_model": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.base.model.UrlModel"
+      },
+      "url_list": {
+        "name": "urlList"
+      }
+    },
+    "comment": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.comment.model.Comment"
+      },
+      "emoji": {
+        "name": "emoji"
+      },
+      "image_list": {
+        "name": "imageList"
+      },
+      "comment_audio": {
+        "name": "commentAudio"
+      }
+    },
+    "emoji": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.emoji.model.Emoji"
+      },
+      "animate_url": {
+        "name": "animateUrl"
+      }
+    },
+    "comment_action_params": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.comment.CommentActionParams"
+      },
+      "comment": {
+        "name": "LJIIIIZZ"
+      }
+    },
+    "comment_long_press_item_model": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.comment.ui.longpress.CommentLongPressItemModel"
+      },
+      "comment_action_params": {
+        "name": "m"
+      }
+    },
+    "save_image_action_item": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.comment.manager.longclickaction.actions.SaveImageActionItem"
+      },
+      "is_visible": {
+        "name": "LJJII"
+      },
+      "on_click": {
+        "name": "LJJIIJZLJL",
+        "parameters": {
+          "values": [
+            "int"
+          ]
+        }
+      }
+    },
+    "comment_image_save_download_listener": {
+      "class": {
+        "name": "X.1213"
+      },
+      "on_successed": {
+        "name": "onSuccessed",
+        "parameters": {
+          "values": [
+            "com.ss.android.socialbase.downloader.model.DownloadInfo"
+          ]
+        }
+      },
+      "notify_result": {
+        "name": "LIZ",
+        "parameters": {
+          "values": [
+            "android.content.Context",
+            "boolean"
+          ]
+        }
+      },
+      "listener_provider_param": {
+        "name": "j"
+      }
+    },
+    "download_info": {
+      "class": {
+        "name": "com.ss.android.socialbase.downloader.model.DownloadInfo"
+      },
+      "url": {
+        "name": "url"
+      },
+      "get_target_file_path": {
+        "name": "getTargetFilePath"
+      }
+    },
+    "digest_utils": {
+      "class": {
+        "name": "com.bytedance.common.utility.DigestUtils"
+      },
+      "md5_hex": {
+        "name": "md5Hex",
+        "parameters": {
+          "values": [
+            "java.lang.String"
+          ]
+        }
+      }
+    },
+    "ug_file_utils": {
+      "class": {
+        "name": "com.bytedance.android.ug.UGFileUtilsKt"
+      },
+      "context": {
+        "name": "context"
+      },
+      "copy_file": {
+        "name": "copyFile",
+        "parameters": {
+          "values": [
+            "java.lang.String",
+            "java.lang.String",
+            "boolean",
+            "android.net.Uri[]",
+            "com.bytedance.bpea.cert.token.TokenCert"
+          ]
+        }
+      },
+      "get_storage_dir": {
+        "name": "getStorageDir",
+        "parameters": {
+          "values": [
+            "java.lang.String",
+            "boolean"
+          ]
+        }
+      },
+      "get_external_storage_dir": {
+        "name": "getExternalStorageDirectory",
+        "parameters": {
+          "values": [
+            "java.lang.String",
+            "boolean",
+            "boolean"
+          ]
+        }
+      },
+      "get_image_uri": {
+        "name": "getImageUri",
+        "parameters": {
+          "values": [
+            "android.content.Context",
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "com.bytedance.bpea.cert.token.TokenCert"
+          ]
+        }
+      },
+      "create_uri": {
+        "name": "createUri",
+        "parameters": {
+          "values": [
+            "java.lang.String",
+            "boolean",
+            "android.net.Uri[]",
+            "com.bytedance.bpea.cert.token.TokenCert"
+          ]
+        }
+      },
+      "get_audio_uri": {
+        "name": "getAudioUri",
+        "parameters": {
+          "values": [
+            "android.content.Context",
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "com.bytedance.bpea.cert.token.TokenCert"
+          ]
+        }
+      }
+    },
+    "common_item_view": {
+      "class": {
+        "name": "com.bytedance.ies.dmt.ui.common.views.CommonItemView"
+      },
+      "set_left_text": {
+        "name": "setLeftText",
+        "parameters": {
+          "values": [
+            "java.lang.CharSequence"
+          ]
+        }
+      },
+      "set_right_ui_mode": {
+        "name": "setRightUIMode",
+        "parameters": {
+          "values": [
+            "int"
+          ]
+        }
+      },
+      "set_left_icon": {
+        "name": "setLeftIcon",
+        "parameters": {
+          "values": [
+            "int"
+          ]
+        }
+      },
+      "set_right_text": {
+        "name": "setRightText",
+        "parameters": {
+          "values": [
+            "java.lang.CharSequence"
+          ]
+        }
+      }
+    },
+    "dou_yin_setting_new_version_activity": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.setting.ui.DouYinSettingNewVersionActivity"
+      },
+      "settings_scroll_view": {
+        "name": "u2"
+      },
+      "on_resume": {
+        "name": "onResume"
+      }
+    },
+    "user": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.profile.model.User"
+      },
+      "nickname": {
+        "name": "nickname"
+      },
+      "uid": {
+        "name": "uid"
+      }
+    },
+    "aweme": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.feed.model.Aweme"
+      },
+      "desc": {
+        "name": "desc"
+      },
+      "author": {
+        "name": "author"
+      },
+      "get_ad": {
+        "name": "getAd"
+      },
+      "item_title": {
+        "name": "itemTitle"
+      },
+      "duration": {
+        "name": "duration"
+      },
+      "is_normal_video": {
+        "name": "isNormalVideo"
+      },
+      "is_ecom_aweme": {
+        "name": "isEcomAweme"
+      },
+      "groupon_large_card": {
+        "name": "grouponLargeCard"
+      },
+      "is_live": {
+        "name": "isLive"
+      },
+      "is_multi_image": {
+        "name": "isMultiImage"
+      },
+      "get_video": {
+        "name": "getVideo"
+      },
+      "images": {
+        "name": "images"
+      },
+      "statistics": {
+        "name": "statistics"
+      },
+      "get_aid": {
+        "name": "getAid"
+      },
+      "get_download_status": {
+        "name": "getDownloadStatus"
+      },
+      "aid": {
+        "name": "aid"
+      },
+      "status": {
+        "name": "status"
+      },
+      "get_follow_status": {
+        "name": "getFollowStatus"
+      }
+    },
+    "feed_response_handler": {
+      "class": {
+        "name": "X.18TP"
+      },
+      "process_aweme_list": {
+        "name": "LIZJ",
+        "parameters": {
+          "values": [
+            "int",
+            "java.lang.String",
+            "java.util.List"
+          ]
+        }
+      }
+    },
+    "comment_long_press_white_list_provider": {
+      "class": {
+        "name": "X.0XWS"
+      },
+      "build_white_list": {
+        "name": "LIZ",
+        "parameters": {
+          "values": [
+            "com.ss.android.ugc.aweme.comment.CommentActionParams"
+          ]
+        }
+      }
+    },
+    "comment_audio_struct": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.comment.model.CommentAudioStruct"
+      },
+      "content": {
+        "name": "content"
+      }
+    },
+    "listener_provider_param": {
+      "class": {
+        "name": "X.1210"
+      },
+      "context": {
+        "name": "LIZ"
+      },
+      "cert": {
+        "name": "LIZLLL"
+      }
+    },
+    "misc_download_addr_util": {
+      "class": {
+        "name": "X.1EsO"
+      },
+      "get_suffix_scene_download_addr": {
+        "name": "LIZ",
+        "parameters": {
+          "values": [
+            "com.ss.android.ugc.aweme.feed.model.Aweme"
+          ]
+        }
+      }
+    },
+    "video": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.feed.model.Video"
+      },
+      "get_play_addr": {
+        "name": "LJIILIIL"
+      },
+      "has_suffix_water_mark": {
+        "name": "hasSuffixWaterMark"
+      },
+      "has_water_mark": {
+        "name": "hasWaterMark"
+      },
+      "download_addr": {
+        "name": "downloadAddr"
+      }
+    },
+    "download_action": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.share.business.ug.action.DownloadAction"
+      },
+      "start_download": {
+        "name": "LJIIZILJ",
+        "parameters": {
+          "values": [
+            "com.ss.android.ugc.aweme.sharer.ui.SharePackage"
+          ]
+        }
+      },
+      "aweme": {
+        "name": "e"
+      }
+    },
+    "image_url_struct": {
+      "class": {
+        "name": "com.ss.ugc.aweme.ImageUrlStruct"
+      },
+      "watermark_free_download_url_list": {
+        "name": "watermarkFreeDownloadUrlList"
+      },
+      "url_list": {
+        "name": "urlList"
+      },
+      "download_url_list": {
+        "name": "downloadUrlList"
+      },
+      "video": {
+        "name": "video"
+      }
+    },
+    "ab_test_service_impl": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.servicimpl.ABTestServiceImpl"
+      },
+      "enable_save_image_to_video_local_water_mask": {
+        "name": "enableSaveImageToVideoLocalWaterMask"
+      },
+      "enable_ve_add_live_video_water_mark": {
+        "name": "enableVEAddLiveVideoWaterMark"
+      }
+    },
+    "aweme_statistics": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.feed.model.AwemeStatistics"
+      },
+      "collect_count": {
+        "name": "collectCount"
+      },
+      "comment_count": {
+        "name": "commentCount"
+      },
+      "digg_count": {
+        "name": "diggCount"
+      },
+      "share_count": {
+        "name": "shareCount"
+      }
+    },
+    "down_load_executor": {
+      "class": {
+        "name": "X.1QGc"
+      },
+      "execute": {
+        "name": "LIZIZ",
+        "parameters": {
+          "values": [
+            "X.1QGT"
+          ]
+        }
+      }
+    },
+    "download_live_photo_executor": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.share.business.camera.publish.download.DownloadLivePhotoExecutor"
+      },
+      "encode_live_photo": {
+        "name": "LIZIZ",
+        "parameters": {
+          "values": [
+            "X.1QGT"
+          ]
+        }
+      }
+    },
+    "main_activity": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.main.MainActivity"
+      },
+      "on_resume": {
+        "name": "onResume"
+      },
+      "on_new_intent": {
+        "name": "onNewIntent",
+        "parameters": {
+          "values": [
+            "android.content.Intent"
+          ]
+        }
+      }
+    },
+    "abs_permission_checker": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.permission.AbsPermissionChecker"
+      },
+      "get_action_check_result": {
+        "name": "LIZLLL",
+        "parameters": {
+          "values": [
+            "X.0syN"
+          ]
+        }
+      }
+    },
+    "action_check_result": {
+      "class": {
+        "name": "X.0WXV"
+      },
+      "action_status": {
+        "name": "LIZ"
+      }
+    },
+    "action_status": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.privacy.model.ActionStatus"
+      },
+      "grayed": {
+        "name": "GRAYED"
+      },
+      "hidden": {
+        "name": "HIDDEN"
+      },
+      "normal": {
+        "name": "NORMAL"
+      }
+    },
+    "gallery_share_helper": {
+      "class": {
+        "name": "X.1QHA"
+      },
+      "start_download": {
+        "name": "LJIJ",
+        "parameters": {
+          "values": [
+            "com.ss.android.ugc.aweme.feed.model.Aweme",
+            "java.lang.String"
+          ]
+        }
+      }
+    },
+    "aweme_status": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.feed.model.AwemeStatus"
+      },
+      "download_status": {
+        "name": "downloadStatus"
+      }
+    },
+    "share_privacy_video_api": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.feed.share.video.SharePrivacyVideoApi"
+      },
+      "privacy_video_response": {
+        "class": {
+          "name": "com.ss.android.ugc.aweme.feed.share.video.SharePrivacyVideoApi$PrivacyVideoResponse"
+        },
+        "msg": {
+          "name": "msg"
+        },
+        "status": {
+          "name": "status"
+        }
+      },
+      "get_download_status": {
+        "name": "LIZ"
+      }
+    },
+    "rx_observable": {
+      "class": {
+        "name": "io.reactivex.Observable"
+      },
+      "just": {
+        "name": "just",
+        "parameters": {
+          "values": [
+            "java.lang.Object"
+          ]
+        }
+      }
+    },
+    "listen_awme_filter": {
+      "class": {
+        "name": "X.1IN0"
+      },
+      "accept": {
+        "name": "LIZJ",
+        "parameters": {
+          "values": [
+            "com.ss.android.ugc.aweme.feed.model.Aweme",
+            "java.lang.String"
+          ]
+        }
+      }
+    },
+    "base_list_fragment_panel": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.feed.panel.BaseListFragmentPanel"
+      },
+      "handle_double_click": {
+        "name": "handleDoubleClick",
+        "parameters": {
+          "values": [
+            "android.view.MotionEvent"
+          ]
+        }
+      },
+      "handle_video_event": {
+        "name": "handleVideoEvent",
+        "parameters": {
+          "values": [
+            "X.1OmO"
+          ]
+        }
+      },
+      "get_current_aweme": {
+        "name": "getCurrentAweme"
+      },
+      "on_video_player_event": {
+        "name": "onVideoPlayerEvent",
+        "parameters": {
+          "values": [
+            "X.0XxU"
+          ]
+        }
+      },
+      "handle_big_digg_view_click": {
+        "name": "handleBigDiggViewClick",
+        "parameters": {
+          "values": [
+            "android.view.MotionEvent",
+            "com.ss.android.ugc.aweme.feed.adapter.IFeedViewHolder",
+            "com.ss.android.ugc.aweme.feed.model.Aweme"
+          ]
+        }
+      },
+      "handle_pause": {
+        "name": "handlePause",
+        "parameters": {
+          "values": [
+            "boolean"
+          ]
+        }
+      },
+      "can_play_on_video_ready": {
+        "name": "canPlayOnVideoReady",
+        "parameters": {
+          "values": [
+            "com.ss.android.ugc.aweme.feed.model.Aweme"
+          ]
+        }
+      },
+      "m_play_state_helper": {
+        "name": "mPlayStateHelper"
+      }
+    },
+    "video_event": {
+      "class": {
+        "name": "X.1OmO"
+      },
+      "type": {
+        "name": "LIZ"
+      }
+    },
+    "clean_mode_presenter": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.feed.plato.business.contentconsumption.cleanmode.CleanModePresenter"
+      },
+      "manage_view_visibility": {
+        "name": "h0",
+        "parameters": {
+          "values": [
+            "android.view.View",
+            "int",
+            "int",
+            "boolean"
+          ]
+        }
+      }
+    },
+    "danmaku_view": {
+      "class": {
+        "name": "com.bytedance.common.ultra.danmaku.view.DanmakuView"
+      },
+      "on_attached_to_window": {
+        "name": "onAttachedToWindow"
+      }
+    },
+    "flux_component_id": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.flux.register.FluxComponentId"
+      },
+      "music_cover_block": {
+        "name": "MUSIC_COVER_BLOCK"
+      },
+      "music_listen_cover": {
+        "name": "MUSIC_LISTEN_COVER"
+      },
+      "digg": {
+        "name": "DIGG"
+      },
+      "title": {
+        "name": "TITLE"
+      },
+      "music_cover": {
+        "name": "MUSIC_COVER"
+      },
+      "general_label": {
+        "name": "GENERAL_LABEL"
+      },
+      "feed_label_container": {
+        "name": "FEED_LABEL_CONTAINER"
+      },
+      "music_title": {
+        "name": "MUSIC_TITLE"
+      },
+      "story_25_diverse_digg": {
+        "name": "STORY_25_DIVERSE_DIGG"
+      },
+      "ecom_store": {
+        "name": "ECOM_STORE"
+      },
+      "button_im_quick_share": {
+        "name": "BUTTON_IM_QUICK_SHARE"
+      },
+      "button_feed_im_share_guide_v2": {
+        "name": "BUTTON_FEED_IM_SHARE_GUIDE_V2"
+      },
+      "button_force_feed_im_share_guide": {
+        "name": "BUTTON_FORCE_FEED_IM_SHARE_GUIDE"
+      },
+      "social_new_comment_guide_bubble": {
+        "name": "SOCIAL_NEW_COMMENT_GUIDE_BUBBLE"
+      },
+      "comment_bottom_animation": {
+        "name": "COMMENT_BOTTOM_ANIMATION"
+      },
+      "nearby_identity_tag": {
+        "name": "NEARBY_IDENTITY_TAG"
+      },
+      "live_photo_tag": {
+        "name": "LIVE_PHOTO_TAG"
+      },
+      "photos_tag": {
+        "name": "PHOTOS_TAG"
+      },
+      "story24_tag": {
+        "name": "STORY24_TAG"
+      },
+      "social_new_style_story_tag": {
+        "name": "SOCIAL_NEW_STYLE_STORY_TAG"
+      },
+      "long_video_highlight_tag": {
+        "name": "LONG_VIDEO_HIGHLIGHT_TAG"
+      },
+      "danmaku_vertical": {
+        "name": "DANMAKU_VERTICAL"
+      },
+      "avatar": {
+        "name": "AVATAR"
+      },
+      "nickname": {
+        "name": "NICKNAME"
+      },
+      "post_time": {
+        "name": "POST_TIME"
+      },
+      "bellow_desc_time": {
+        "name": "BELLOW_DESC_TIME"
+      },
+      "comment": {
+        "name": "COMMENT"
+      },
+      "reply": {
+        "name": "REPLY"
+      },
+      "share": {
+        "name": "SHARE"
+      },
+      "collect": {
+        "name": "COLLECT"
+      },
+      "anchor_framework": {
+        "name": "ANCHOR_FRAMEWORK"
+      },
+      "bottom_bar_common": {
+        "name": "BOTTOM_BAR_COMMON"
+      },
+      "common_button": {
+        "name": "COMMON_BUTTON"
+      },
+      "sticker": {
+        "name": "STICKER"
+      },
+      "ai_search": {
+        "name": "AI_SEARCH"
+      },
+      "c2_feed": {
+        "name": "C2_FEED"
+      },
+      "flow": {
+        "name": "FLOW"
+      },
+      "nearby_hot_comment": {
+        "name": "NEARBY_HOT_COMMENT"
+      },
+      "button_unfollow_familiar": {
+        "name": "BUTTON_UNFOLLOW_FAMILIAR"
+      },
+      "button_unfollow_familiar_rec": {
+        "name": "BUTTON_UNFOLLOW_FAMILIAR_REC"
+      },
+      "co_creator_author": {
+        "name": "CO_CREATOR_AUTHOR"
+      },
+      "chapter_tag": {
+        "name": "CHAPTER_TAG"
+      },
+      "ecom_tag_friend": {
+        "name": "ECOM_TAG_FRIEND"
+      },
+      "social_new_style_post_time_bottom": {
+        "name": "SOCIAL_NEW_STYLE_POST_TIME_BOTTOM"
+      },
+      "social_new_style_music_below": {
+        "name": "SOCIAL_NEW_STYLE_MUSIC_BELOW"
+      },
+      "chapter_detail": {
+        "name": "CHAPTER_DETAIL"
+      },
+      "title_tag_container": {
+        "name": "TITLE_TAG_CONTAINER"
+      },
+      "right_menu_ll": {
+        "name": "RIGHT_MENU_LL"
+      },
+      "music_mute_cover": {
+        "name": "MUSIC_MUTE_COVER"
+      },
+      "jx_left_bottom_long_video_plus_title_tag": {
+        "name": "JX_LEFT_BOTTOM_LONG_VIDEO_PLUS_TITLE_TAG"
+      },
+      "bottom_bar_mix": {
+        "name": "BOTTOM_BAR_MIX"
+      },
+      "bottom_bar_normal_search": {
+        "name": "BOTTOM_BAR_NORMAL_SEARCH"
+      },
+      "bottom_bar_common_priority_search": {
+        "name": "BOTTOM_BAR_COMMON_PRIORITY_SEARCH"
+      },
+      "jx_pick": {
+        "name": "JX_PICK"
+      },
+      "bottom_bar_container": {
+        "name": "BOTTOM_BAR_CONTAINER"
+      },
+      "ai_co_creators_three": {
+        "name": "AI_CO_CREATORS_THREE"
+      },
+      "aigc_cocreate_status_title": {
+        "name": "AIGC_COCREATE_STATUS_TITLE"
+      }
+    },
+    "flux_component_data_action": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.flux.core.data.FluxComponentDataAction"
+      },
+      "get_set": {
+        "name": "getSet"
+      }
+    },
+    "heif": {
+      "class": {
+        "name": "com.bytedance.fresco.nativeheif.Heif"
+      },
+      "to_rgba": {
+        "name": "toRgba",
+        "parameters": {
+          "values": [
+            "byte[]",
+            "boolean",
+            "int",
+            "boolean",
+            "int",
+            "boolean",
+            "int",
+            "boolean",
+            "int",
+            "int",
+            "int",
+            "int",
+            "int",
+            "int",
+            "boolean"
+          ]
+        }
+      }
+    },
+    "heif_data": {
+      "class": {
+        "name": "com.bytedance.fresco.nativeheif.HeifData"
+      },
+      "new_bitmap": {
+        "name": "newBitmap",
+        "parameters": {
+          "values": [
+            "com.facebook.common.memory.Pool",
+            "android.graphics.Bitmap$Config"
+          ]
+        }
+      }
+    },
+    "closeable_reference": {
+      "class": {
+        "name": "com.facebook.common.references.CloseableReference"
+      },
+      "get": {
+        "name": "get"
+      }
+    },
+    "story_service_impl": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.social.StoryServiceImpl"
+      },
+      "convert_single_live_photo_to_mp4_use_music_url": {
+        "name": "convertSingleLivePhotoToMp4UseMusicUrl",
+        "parameters": {
+          "values": [
+            "android.app.Activity",
+            "androidx.lifecycle.LifecycleOwner",
+            "java.util.List",
+            "com.ss.android.ugc.aweme.music.model.Music",
+            "boolean",
+            "boolean",
+            "java.lang.String",
+            "java.lang.Integer",
+            "kotlin.jvm.functions.Function1"
+          ]
+        }
+      },
+      "convert_img_to_mp4": {
+        "name": "convertImgToMp4",
+        "parameters": {
+          "values": [
+            "android.content.Context",
+            "androidx.lifecycle.LifecycleOwner",
+            "java.lang.String",
+            "java.lang.String",
+            "boolean",
+            "long",
+            "java.lang.String",
+            "com.ss.android.ugc.aweme.services.external.ui.IStoryService$OnMuxImgToMp4Callback"
+          ]
+        }
+      }
+    },
+    "abs_task": {
+      "class": {
+        "name": "X.1QGT"
+      },
+      "get_target_file_paths": {
+        "name": "LIZIZ"
+      }
+    },
+    "video_player_status": {
+      "class": {
+        "name": "X.0XxU"
+      },
+      "code": {
+        "name": "LIZJ"
+      }
+    },
+    "home_tab_data_source_server": {
+      "class": {
+        "name": "X.17LE"
+      },
+      "get_showing_bottom_tab_ids": {
+        "name": "LIZJ"
+      },
+      "get_showing_top_tab_ids": {
+        "name": "LIZLLL"
+      }
+    },
+    "home_tab_data_source_default": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.homepage.tab.data.HomeTabDataSourceDefault"
+      },
+      "get_showing_bottom_tab_ids": {
+        "name": "LIZJ"
+      },
+      "get_showing_top_tab_ids": {
+        "name": "LIZLLL"
+      }
+    },
+    "feed_avatar_presenter": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.feed.quick.presenter.FeedAvatarPresenter"
+      },
+      "update_follow_view": {
+        "name": "LJLJJL",
+        "parameters": {
+          "values": [
+            "int",
+            "boolean"
+          ]
+        }
+      },
+      "perform_follow": {
+        "name": "LJJZZIII",
+        "parameters": {
+          "values": [
+            "java.lang.String"
+          ]
+        }
+      }
+    },
+    "play_status_helper": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.feed.bl.PlayStatusHelper"
+      },
+      "play_status": {
+        "name": "LIZ"
+      }
+    },
+    "heif_image": {
+      "class": {
+        "name": "com.bytedance.fresco.animatedheif.HeifImage"
+      },
+      "create": {
+        "name": "create",
+        "parameters": {
+          "values": [
+            "byte[]"
+          ]
+        }
+      },
+      "dispose": {
+        "name": "dispose"
+      },
+      "get_width": {
+        "name": "getWidth"
+      },
+      "get_height": {
+        "name": "getHeight"
+      },
+      "get_frame": {
+        "name": "getFrame",
+        "parameters": {
+          "values": [
+            "int"
+          ]
+        }
+      },
+      "get_frame_count": {
+        "name": "getFrameCount"
+      },
+      "get_frame_durations": {
+        "name": "getFrameDurations"
+      }
+    },
+    "heif_frame": {
+      "class": {
+        "name": "com.bytedance.fresco.animatedheif.HeifFrame"
+      },
+      "render_frame": {
+        "name": "renderFrame",
+        "parameters": {
+          "values": [
+            "int",
+            "int",
+            "android.graphics.Bitmap"
+          ]
+        }
+      },
+      "dispose": {
+        "name": "dispose"
+      }
+    },
+    "pinch_view_model": {
+      "class": {
+        "name": "X.0xTB"
+      },
+      "dismiss_window": {
+        "name": "SL",
+        "parameters": {
+          "values": [
+            "java.lang.Boolean"
+          ]
+        }
+      },
+      "set_dismiss_window_event": {
+        "name": "uS",
+        "parameters": {
+          "values": [
+            "X.0MlV"
+          ]
+        }
+      }
+    },
+    "dismiss_window_event": {
+      "class": {
+        "name": "X.0MlV"
+      },
+      "dismissWithSurface": {
+        "name": "LIZ"
+      },
+      "enterMethod": {
+        "name": "LIZIZ"
+      }
+    },
+    "top_corner_entrance_data_source": {
+      "class": {
+        "name": "X.17xB"
+      },
+      "left_entrance_list": {
+        "name": "LIZIZ"
+      },
+      "get_left_entrance_list": {
+        "name": "LIZ"
+      },
+      "get_right_entrance_list": {
+        "name": "LIZIZ"
+      }
+    },
+    "top_corner_entrance_data": {
+      "class": {
+        "name": "X.0oxD"
+      },
+      "entrance_id": {
+        "name": "LIZ"
+      }
+    },
+    "compilation_speed_inherit_component": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.feed.plato.business.contentconsumption.speed.CompilationSpeedInheritComponent"
+      },
+      "need_inherit_speed": {
+        "name": "LL"
+      }
+    },
+    "story25_long_press_panel_config": {
+      "class": {
+        "name": "X.0Oyj"
+      },
+      "get_function_group_list": {
+        "name": "LIZ"
+      }
+    },
+    "lpp_config_module_id": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.feed.long_press_panel.panelconfig.model.LPPConfigModuleId"
+      },
+      "get_id": {
+        "name": "getId"
+      },
+      "to_story": {
+        "name": "TO_STORY"
+      },
+      "dislike": {
+        "name": "DISLIKE"
+      },
+      "report": {
+        "name": "REPORT"
+      },
+      "block_post": {
+        "name": "BLOCK_POST"
+      },
+      "auth": {
+        "name": "AUTH"
+      },
+      "download": {
+        "name": "DOWNLOAD"
+      },
+      "timing_close": {
+        "name": "TIMING_CLOSE"
+      },
+      "auto_feed": {
+        "name": "AUTO_FEED"
+      },
+      "auto_feed_pad": {
+        "name": "AUTO_FEED_PAD"
+      }
+    },
+    "story25_share_panel_config": {
+      "class": {
+        "name": "X.0WZw"
+      },
+      "get_other_function_white_list": {
+        "name": "LIZ"
+      }
+    },
+    "share_panel_func_config": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.im.sdk.chat.strategy.SharePanelFuncConfig"
+      },
+      "get_func_config": {
+        "name": "LJ"
+      }
+    },
+    "share_panel_line": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.im.sdk.chat.strategy.SharePanelLine"
+      },
+      "line": {
+        "name": "d"
+      }
+    },
+    "share_panel_btn": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.im.sdk.chat.strategy.SharePanelBtn"
+      },
+      "key": {
+        "name": "d"
+      }
+    }
+  },
+  "signature": "i9XsVF2/OJjvvw0+4FR3fdQvZmGng8TKuf8V83vHvgPGF8UxbrOtKHKrXM8uPRF/Rl476XWs+V6Wjrwdxyiss1X8pBcAgm34QjlKTKwC1kN7/C3UkvHAlwijDY36P305pzBx8yANalJp7U622tB8uok+q5agHVI44VDkWI4Ix6wyOyg5UEWGtrWHTAu1JGdfQv00By72pmZF+y1/3aJ/52syqEuEjV6LK1SAkYp0pVhzxhoxsYrTG4zlmr+YK/41UlapnQ71iheKlSpVsuFyJnU4n04Mw/gBpEkFoYso8j6Dn8xZnkjC/wkLLCMR9lay1Zpabkim0i4FMsUn0jUOSw=="
+}
