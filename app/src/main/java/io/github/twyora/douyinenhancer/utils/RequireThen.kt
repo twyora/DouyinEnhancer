@@ -4,8 +4,8 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
 object RequireThen {
-    @Suppress("FunctionName")
-    inline fun __requireAllNotNullImpl(
+    @PublishedApi
+    internal inline fun requireAllNotNullImpl(
         vararg candidates: Any?,
         crossinline message: (List<Int>) -> String = { indices ->
             "Require all not null failed: arguments at indices $indices must not be null."
@@ -23,68 +23,85 @@ object RequireThen {
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A> requireNotNullThen(a: A?, block: (A) -> Unit) {
+    inline fun <A, R> requireNotNullThen(a: A?, block: (A) -> R): R {
         contract {
             returns() implies (a != null)
         }
 
-        __requireAllNotNullImpl(a)
+        requireAllNotNullImpl(a)
 
-        block(a!!)
+        return block(a!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B> requireAllNotNullThen(a: A?, b: B?, block: (A, B) -> Unit) {
+    inline fun <A, R> requireNotNullThen(a: A?, crossinline message: (List<Int>) -> String, block: (A) -> R): R {
+        contract {
+            returns() implies (a != null)
+        }
+
+        requireAllNotNullImpl(a, message = message)
+
+        return block(a!!)
+    }
+
+    @OptIn(ExperimentalContracts::class)
+    inline fun <A, B, R> requireAllNotNullThen(a: A?, b: B?, block: (A, B) -> R): R {
+        contract {
+            returns() implies (a != null)
+            returns() implies (b != null)
+        }
+
+        requireAllNotNullImpl(a, b)
+
+        return block(a!!, b!!)
+    }
+
+    @OptIn(ExperimentalContracts::class)
+    inline fun <A, B, R> requireAllNotNullThen(a: A?, b: B?, crossinline message: (List<Int>) -> String, block: (A, B) -> R): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
         }
 
-        __requireAllNotNullImpl(a, b)
+        requireAllNotNullImpl(a, b, message = message)
 
-        block(a!!, b!!)
+        return block(a!!, b!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B> requireAllNotNullThen(a: A?, b: B?, crossinline message: (List<Int>) -> String, block: (A, B) -> Unit) {
-        contract {
-            returns() implies (a != null)
-            returns() implies (b != null)
-        }
-
-        __requireAllNotNullImpl(a, b, message = message)
-
-        block(a!!, b!!)
-    }
-
-    @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C> requireAllNotNullThen(a: A?, b: B?, c: C?, block: (A, B, C) -> Unit) {
-        contract {
-            returns() implies (a != null)
-            returns() implies (b != null)
-            returns() implies (c != null)
-        }
-
-        __requireAllNotNullImpl(a, b, c)
-
-        block(a!!, b!!, c!!)
-    }
-
-    @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C> requireAllNotNullThen(a: A?, b: B?, c: C?, crossinline message: (List<Int>) -> String, block: (A, B, C) -> Unit) {
+    inline fun <A, B, C, R> requireAllNotNullThen(a: A?, b: B?, c: C?, block: (A, B, C) -> R): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
             returns() implies (c != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, message = message)
+        requireAllNotNullImpl(a, b, c)
 
-        block(a!!, b!!, c!!)
+        return block(a!!, b!!, c!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D> requireAllNotNullThen(a: A?, b: B?, c: C?, d: D?, block: (A, B, C, D) -> Unit) {
+    inline fun <A, B, C, R> requireAllNotNullThen(
+        a: A?,
+        b: B?,
+        c: C?,
+        crossinline message: (List<Int>) -> String,
+        block: (A, B, C) -> R
+    ): R {
+        contract {
+            returns() implies (a != null)
+            returns() implies (b != null)
+            returns() implies (c != null)
+        }
+
+        requireAllNotNullImpl(a, b, c, message = message)
+
+        return block(a!!, b!!, c!!)
+    }
+
+    @OptIn(ExperimentalContracts::class)
+    inline fun <A, B, C, D, R> requireAllNotNullThen(a: A?, b: B?, c: C?, d: D?, block: (A, B, C, D) -> R): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -92,20 +109,20 @@ object RequireThen {
             returns() implies (d != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d)
+        requireAllNotNullImpl(a, b, c, d)
 
-        block(a!!, b!!, c!!, d!!)
+        return block(a!!, b!!, c!!, d!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D> requireAllNotNullThen(
+    inline fun <A, B, C, D, R> requireAllNotNullThen(
         a: A?,
         b: B?,
         c: C?,
         d: D?,
         crossinline message: (List<Int>) -> String,
-        block: (A, B, C, D) -> Unit
-    ) {
+        block: (A, B, C, D) -> R
+    ): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -113,13 +130,13 @@ object RequireThen {
             returns() implies (d != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, message = message)
+        requireAllNotNullImpl(a, b, c, d, message = message)
 
-        block(a!!, b!!, c!!, d!!)
+        return block(a!!, b!!, c!!, d!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E> requireAllNotNullThen(a: A?, b: B?, c: C?, d: D?, e: E?, block: (A, B, C, D, E) -> Unit) {
+    inline fun <A, B, C, D, E, R> requireAllNotNullThen(a: A?, b: B?, c: C?, d: D?, e: E?, block: (A, B, C, D, E) -> R): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -128,21 +145,21 @@ object RequireThen {
             returns() implies (e != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e)
+        requireAllNotNullImpl(a, b, c, d, e)
 
-        block(a!!, b!!, c!!, d!!, e!!)
+        return block(a!!, b!!, c!!, d!!, e!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E> requireAllNotNullThen(
+    inline fun <A, B, C, D, E, R> requireAllNotNullThen(
         a: A?,
         b: B?,
         c: C?,
         d: D?,
         e: E?,
         crossinline message: (List<Int>) -> String,
-        block: (A, B, C, D, E) -> Unit
-    ) {
+        block: (A, B, C, D, E) -> R
+    ): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -151,13 +168,13 @@ object RequireThen {
             returns() implies (e != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, message = message)
 
-        block(a!!, b!!, c!!, d!!, e!!)
+        return block(a!!, b!!, c!!, d!!, e!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E, F> requireAllNotNullThen(a: A?, b: B?, c: C?, d: D?, e: E?, f: F?, block: (A, B, C, D, E, F) -> Unit) {
+    inline fun <A, B, C, D, E, F, R> requireAllNotNullThen(a: A?, b: B?, c: C?, d: D?, e: E?, f: F?, block: (A, B, C, D, E, F) -> R): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -167,13 +184,13 @@ object RequireThen {
             returns() implies (f != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f)
+        requireAllNotNullImpl(a, b, c, d, e, f)
 
-        block(a!!, b!!, c!!, d!!, e!!, f!!)
+        return block(a!!, b!!, c!!, d!!, e!!, f!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E, F> requireAllNotNullThen(
+    inline fun <A, B, C, D, E, F, R> requireAllNotNullThen(
         a: A?,
         b: B?,
         c: C?,
@@ -181,8 +198,8 @@ object RequireThen {
         e: E?,
         f: F?,
         crossinline message: (List<Int>) -> String,
-        block: (A, B, C, D, E, F) -> Unit
-    ) {
+        block: (A, B, C, D, E, F) -> R
+    ): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -192,13 +209,13 @@ object RequireThen {
             returns() implies (f != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, f, message = message)
 
-        block(a!!, b!!, c!!, d!!, e!!, f!!)
+        return block(a!!, b!!, c!!, d!!, e!!, f!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E, F, G> requireAllNotNullThen(
+    inline fun <A, B, C, D, E, F, G, R> requireAllNotNullThen(
         a: A?,
         b: B?,
         c: C?,
@@ -206,8 +223,8 @@ object RequireThen {
         e: E?,
         f: F?,
         g: G?,
-        block: (A, B, C, D, E, F, G) -> Unit
-    ) {
+        block: (A, B, C, D, E, F, G) -> R
+    ): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -218,13 +235,13 @@ object RequireThen {
             returns() implies (g != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g)
+        requireAllNotNullImpl(a, b, c, d, e, f, g)
 
-        block(a!!, b!!, c!!, d!!, e!!, f!!, g!!)
+        return block(a!!, b!!, c!!, d!!, e!!, f!!, g!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E, F, G> requireAllNotNullThen(
+    inline fun <A, B, C, D, E, F, G, R> requireAllNotNullThen(
         a: A?,
         b: B?,
         c: C?,
@@ -233,8 +250,8 @@ object RequireThen {
         f: F?,
         g: G?,
         crossinline message: (List<Int>) -> String,
-        block: (A, B, C, D, E, F, G) -> Unit
-    ) {
+        block: (A, B, C, D, E, F, G) -> R
+    ): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -245,13 +262,13 @@ object RequireThen {
             returns() implies (g != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, message = message)
 
-        block(a!!, b!!, c!!, d!!, e!!, f!!, g!!)
+        return block(a!!, b!!, c!!, d!!, e!!, f!!, g!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E, F, G, H> requireAllNotNullThen(
+    inline fun <A, B, C, D, E, F, G, H, R> requireAllNotNullThen(
         a: A?,
         b: B?,
         c: C?,
@@ -260,8 +277,8 @@ object RequireThen {
         f: F?,
         g: G?,
         h: H?,
-        block: (A, B, C, D, E, F, G, H) -> Unit
-    ) {
+        block: (A, B, C, D, E, F, G, H) -> R
+    ): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -273,13 +290,13 @@ object RequireThen {
             returns() implies (h != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h)
 
-        block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!)
+        return block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E, F, G, H> requireAllNotNullThen(
+    inline fun <A, B, C, D, E, F, G, H, R> requireAllNotNullThen(
         a: A?,
         b: B?,
         c: C?,
@@ -289,8 +306,8 @@ object RequireThen {
         g: G?,
         h: H?,
         crossinline message: (List<Int>) -> String,
-        block: (A, B, C, D, E, F, G, H) -> Unit
-    ) {
+        block: (A, B, C, D, E, F, G, H) -> R
+    ): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -302,13 +319,13 @@ object RequireThen {
             returns() implies (h != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h, message = message)
 
-        block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!)
+        return block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E, F, G, H, I> requireAllNotNullThen(
+    inline fun <A, B, C, D, E, F, G, H, I, R> requireAllNotNullThen(
         a: A?,
         b: B?,
         c: C?,
@@ -318,8 +335,8 @@ object RequireThen {
         g: G?,
         h: H?,
         i: I?,
-        block: (A, B, C, D, E, F, G, H, I) -> Unit
-    ) {
+        block: (A, B, C, D, E, F, G, H, I) -> R
+    ): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -332,13 +349,13 @@ object RequireThen {
             returns() implies (i != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h, i)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h, i)
 
-        block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!)
+        return block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E, F, G, H, I> requireAllNotNullThen(
+    inline fun <A, B, C, D, E, F, G, H, I, R> requireAllNotNullThen(
         a: A?,
         b: B?,
         c: C?,
@@ -349,8 +366,8 @@ object RequireThen {
         h: H?,
         i: I?,
         crossinline message: (List<Int>) -> String,
-        block: (A, B, C, D, E, F, G, H, I) -> Unit
-    ) {
+        block: (A, B, C, D, E, F, G, H, I) -> R
+    ): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -363,13 +380,13 @@ object RequireThen {
             returns() implies (i != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, message = message)
 
-        block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!)
+        return block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E, F, G, H, I, J> requireAllNotNullThen(
+    inline fun <A, B, C, D, E, F, G, H, I, J, R> requireAllNotNullThen(
         a: A?,
         b: B?,
         c: C?,
@@ -380,8 +397,8 @@ object RequireThen {
         h: H?,
         i: I?,
         j: J?,
-        block: (A, B, C, D, E, F, G, H, I, J) -> Unit
-    ) {
+        block: (A, B, C, D, E, F, G, H, I, J) -> R
+    ): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -395,13 +412,13 @@ object RequireThen {
             returns() implies (j != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, j)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, j)
 
-        block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!, j!!)
+        return block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!, j!!)
     }
 
     @OptIn(ExperimentalContracts::class)
-    inline fun <A, B, C, D, E, F, G, H, I, J> requireAllNotNullThen(
+    inline fun <A, B, C, D, E, F, G, H, I, J, R> requireAllNotNullThen(
         a: A?,
         b: B?,
         c: C?,
@@ -413,8 +430,8 @@ object RequireThen {
         i: I?,
         j: J?,
         crossinline message: (List<Int>) -> String,
-        block: (A, B, C, D, E, F, G, H, I, J) -> Unit
-    ) {
+        block: (A, B, C, D, E, F, G, H, I, J) -> R
+    ): R {
         contract {
             returns() implies (a != null)
             returns() implies (b != null)
@@ -428,22 +445,22 @@ object RequireThen {
             returns() implies (j != null)
         }
 
-        __requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, j, message = message)
+        requireAllNotNullImpl(a, b, c, d, e, f, g, h, i, j, message = message)
 
-        block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!, j!!)
+        return block(a!!, b!!, c!!, d!!, e!!, f!!, g!!, h!!, i!!, j!!)
     }
 
-    inline fun requireAllNotNullThen(vararg values: Any?, block: (Array<Any>) -> Unit) {
-        __requireAllNotNullImpl(*values)
+    inline fun <R> requireAllNotNullThen(vararg values: Any?, block: (Array<Any>) -> R): R {
+        requireAllNotNullImpl(*values)
 
         @Suppress("UNCHECKED_CAST")
-        block(values as Array<Any>)
+        return block(values as Array<Any>)
     }
 
-    inline fun requireAllNotNullThen(vararg values: Any?, crossinline message: (List<Int>) -> String, block: (Array<Any>) -> Unit) {
-        __requireAllNotNullImpl(*values, message = message)
+    inline fun <R> requireAllNotNullThen(vararg values: Any?, crossinline message: (List<Int>) -> String, block: (Array<Any>) -> R): R {
+        requireAllNotNullImpl(*values, message = message)
 
         @Suppress("UNCHECKED_CAST")
-        block(values as Array<Any>)
+        return block(values as Array<Any>)
     }
 }
