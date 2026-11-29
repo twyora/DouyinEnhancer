@@ -31,11 +31,9 @@ Below is an obfuscation mapping template:
 ```json
 {
   "hookInfo": {
-    // All three fields below are optional and limit the scope where this configuration applies.
-    // Strongly recommended to fill them out. If omitted, the module ignores these constraints,
-    // which may cause the configuration to load on the wrong version and crash the module or host app!
-    "module_version_code": "<moduleVersionCode>",
-    "module_version_name": "<moduleVersionName>",
+    // This field below is optional and restricts the scope this configuration applies to.
+    // It is strongly recommended to populate it. If omitted, the module skips this constraint,
+    // which may cause the configuration to load for an incorrect version and crash the module or host app!
     "host_version_code": "<hostVersionCode>",
     "<class_name>": {
       "class": {
@@ -69,7 +67,8 @@ override semantics**: explicitly specified fields override their corresponding g
 > while unspecified fields retain the built-in results unchanged.
 >
 > For example, if only `hookInfo.<class_name>.<method_name>.name` is set without configuring its
-`<parameters>.values`, after merging, the method name will use the explicitly defined value, and the
+> `<parameters>.values`, after merging, the method name will use the explicitly defined value, and
+> the
 > parameter list will continue to use the internally generated result.
 
 **Notice**: Although custom obfuscation mapping contains a signature field, import will not be
