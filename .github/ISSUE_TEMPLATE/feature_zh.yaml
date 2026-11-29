@@ -1,0 +1,51 @@
+# Referenced from [devtron](https://github.com/devtron-labs/devtron/blob/6ab8595f053a331083d6f5e500527d930ddd8a0e/.github/ISSUE_TEMPLATE/feature.yaml)
+
+name: "🚀 功能需求（中文）"
+description: "提交功能需求以帮助项目持续改进"
+title: "功能需求: "
+labels: [ "enhancement", "needs-triage" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你抽出时间填写以下的功能需求表单 🙏
+  - type: textarea
+    id: feature-description
+    validations:
+      required: true
+    attributes:
+      label: "📜 需求描述"
+      description: "尽可能清晰、准确地描述你的功能需求。"
+      placeholder: "添加......"
+  - type: textarea
+    id: pitch
+    validations:
+      required: true
+    attributes:
+      label: "🎤 使用场景"
+      description: "请描述添加该功能的必要性以及它将被如何使用。"
+      placeholder: "添加这个新功能是因为......"
+  - type: textarea
+    id: alternative
+    validations:
+      required: false
+    attributes:
+      label: "🔄️ 替代方案"
+      description: "尽可能清晰、准确地描述你考虑过的任何替代解决方案或功能。"
+      placeholder: "我尝试过......"
+  - type: checkboxes
+    id: no-duplicate-issues
+    attributes:
+      label: "👀 你是否已经抽空检查过是否存在同类需求？"
+      description: "检索本仓库历史 Issue，确认没有类似的功能需求。"
+      options:
+        - label: "我已检查，未发现类似的 Issue"
+          required: true
+  - type: checkboxes
+    id: using-latest-version
+    attributes:
+      label: "🔖 你是否使用模块最新版本？"
+      description: "你需要的功能可能已经在最新版本中实现。"
+      options:
+        - label: "我确认正在使用模块最新版本且我的需求尚未满足"
+          required: true

@@ -6,3 +6,9 @@ contact_links:
   - name: 🐛 Bug Report（中文）
     url: https://github.com/twyora/DouyinEnhancer/issues/new?template=bug_report_zh.yaml
     about: 提交 Bug 反馈
+  - name: 🚀 Feature Request (English)
+    url: https://github.com/twyora/DouyinEnhancer/issues/new?template=feature_en.yaml
+    about: Submit a feature request
+  - name: 🚀 功能需求（中文）
+    url: https://github.com/twyora/DouyinEnhancer/issues/new?template=feature_zh.yaml
+    about: 提交功能需求
