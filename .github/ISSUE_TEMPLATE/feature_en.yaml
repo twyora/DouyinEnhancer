@@ -1,0 +1,51 @@
+# Referenced from https://github.com/devtron-labs/devtron/blob/6ab8595f053a331083d6f5e500527d930ddd8a0e/.github/ISSUE_TEMPLATE/feature.yaml
+
+name: "🚀 Feature Request (English)"
+description: "Submit a feature request to help improve the project"
+title: "Feature: "
+labels: [ "enhancement", "needs-triage" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this feature request form 🙏
+  - type: textarea
+    id: feature-description
+    validations:
+      required: true
+    attributes:
+      label: "📜 Feature Description"
+      description: "Describe your requested feature as clearly and precisely as possible."
+      placeholder: "Add ..."
+  - type: textarea
+    id: pitch
+    validations:
+      required: true
+    attributes:
+      label: "🎤 Use Cases"
+      description: "Explain why this feature is needed and how you plan to use it."
+      placeholder: "This new feature is needed because ..."
+  - type: textarea
+    id: alternative
+    validations:
+      required: false
+    attributes:
+      label: "🔄️ Alternatives"
+      description: "Describe any alternative solutions or features you have considered, as clearly and precisely as possible."
+      placeholder: "I tried ..."
+  - type: checkboxes
+    id: no-duplicate-issues
+    attributes:
+      label: "👀 Have you taken time to check for similar requests?"
+      description: "Search past issues in this repository to confirm no identical feature request already exists."
+      options:
+        - label: "I have checked and found no similar issue."
+          required: true
+  - type: checkboxes
+    id: using-latest-version
+    attributes:
+      label: "🔖 Are you using the latest version of the module?"
+      description: "The feature you need may already be implemented in the latest release."
+      options:
+        - label: "I confirm I am using the latest module version, and my requirement is still unmet."
+          required: true
