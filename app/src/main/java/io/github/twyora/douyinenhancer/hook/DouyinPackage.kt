@@ -166,6 +166,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val sharePanelFuncConfig = SharePanelFuncConfigModule(hookInfo.sharePanelFuncConfig, classLoader)
     val sharePanelLine = SharePanelLineModule(hookInfo.sharePanelLine, classLoader)
     val sharePanelBtn = SharePanelBtnModule(hookInfo.sharePanelBtn, classLoader)
+    val combineReviseStrategyFactory = CombineReviseStrategyFactoryModule(hookInfo.combineReviseStrategyFactory, classLoader)
 
     class CommentImageStructModule internal constructor(
         private val configs: Configs.CommentImageStruct,
@@ -1148,6 +1149,25 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         }
 
         fun key() = Field(configs.key.nameOrNull)
+    }
+
+    class CombineReviseStrategyFactoryModule internal constructor(
+        private val configs: Configs.CombineReviseStrategyFactory,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun getStrategy() = Method(
+            configs.getStrategy.nameOrNull,
+            configs.getStrategy.parameters.valuesListOrNull
+        )
+
+        companion object {
+            // const val ACTION_SIDE_REVISE = 10
+            const val ACTION_REVISE_ITEM = 20
+        }
     }
 
     class DanmakuViewModule internal constructor(private val configs: Configs.DanmakuView, private val classLoader: ClassLoader) {
@@ -5662,6 +5682,50 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             populateFailedMsg.format(
                                 TAG,
                                 Configs.SharePanelBtn.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                combineReviseStrategyFactory = combineReviseStrategyFactory {
+                    runCatching {
+                        val getStrategyMethodData = bridge.findMethod {
+                            matcher {
+                                usingStrings {
+                                    add {
+                                        value = "feed_cache_refresh_switch"
+                                        matchType = StringMatchType.Equals
+                                    }
+                                }
+                                modifiers = Modifier.PUBLIC or Modifier.FINAL
+                                paramCount = 2
+                                params {
+                                    add("int")
+                                    add("int")
+                                }
+                            }
+                        }.singleOrNull()
+
+                        requireNotNullThen(
+                            getStrategyMethodData
+                        ) { getStrategyMethod ->
+                            class_ = class_ {
+                                name = getStrategyMethod.declaredClassName
+                            }
+                            getStrategy = method {
+                                name = getStrategyMethod.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(getStrategyMethod.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.CombineReviseStrategyFactory.getDescriptor().name
                             ),
                             it
                         )

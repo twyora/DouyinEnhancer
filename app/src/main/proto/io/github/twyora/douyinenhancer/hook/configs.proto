@@ -511,6 +511,11 @@ message SharePanelBtn {
   optional Field key = 2;
 }
 
+message CombineReviseStrategyFactory {
+  optional Class class = 1;
+  optional Method get_strategy = 2;
+}
+
 message HookInfo {
   uint64 last_update_time = 1;
   uint32 module_version_code = 2;
@@ -583,6 +588,7 @@ message HookInfo {
   optional SharePanelFuncConfig share_panel_func_config = 80;
   optional SharePanelLine share_panel_line = 81;
   optional SharePanelBtn share_panel_btn = 82;
+  optional CombineReviseStrategyFactory combine_revise_strategy_factory = 83;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65;
 }
