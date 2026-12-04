@@ -56,20 +56,26 @@ Below is an obfuscation mapping template:
     },
     ...
   },
+  // overlay / replace
+  "strategy": "<strategy>",
   // Optional. Distinguishes official configurations from user custom ones.
   // Missing or invalid signature will not block import.
   "signature": "..."
 }
 ```
 
-> The `hookInfo` in custom mappings will be **merged with the internally generated `hookInfo` using
-override semantics**: explicitly specified fields override their corresponding generated values,
-> while unspecified fields retain the built-in results unchanged.
+> When the import strategy is **overlay**, the `hookInfo` in custom mappings is merged with the
+> module’s built‑in generated `hookInfo` using override semantics: explicitly specified fields take
+> precedence over the corresponding generated values, while unspecified fields keep their built‑in
+> results.
 >
-> For example, if only `hookInfo.<class_name>.<method_name>.name` is set without configuring its
-> `<parameters>.values`, after merging, the method name will use the explicitly defined value, and
-> the
-> parameter list will continue to use the internally generated result.
+> For example, if only `hookInfo.<class_name>.<method_name>.name` is set and `<parameters>.values`
+> is left unspecified, the merged method name uses the explicitly defined value, and the parameter
+> list remains the built‑in generated result.
+
+> When the import strategy is **replace**, the module uses only the `hookInfo` from the custom
+> mapping. Ensure your imported mapping is complete; missing fields may break hookers that depend on
+> those fields.
 
 **Notice**: Although custom obfuscation mapping contains a signature field, import will not be
 rejected even if signature verification fails.

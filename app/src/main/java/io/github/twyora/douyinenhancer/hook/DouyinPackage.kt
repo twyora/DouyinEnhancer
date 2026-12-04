@@ -1431,130 +1431,89 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         }
 
         private fun readHookInfo(context: Context): Configs.HookInfo {
-            runCatching {
-                val hookInfoFile = File(context.cacheDir, HookInfoFiles.HOOK_INFO_FILE_NAME)
-                if (!(hookInfoFile.isFile && hookInfoFile.canRead())) {
-                    YLog.warn("$TAG: hookInfoFile is not a file or can not be read")
-                    return@runCatching
-                }
-
-                val hostAppPackageInfo = context.packageManager.getPackageInfo(
-                    context.packageName,
-                    0
-                )
-                val hostAppVersionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    hostAppPackageInfo.longVersionCode.toInt()
-                } else {
-                    @Suppress("DEPRECATION")
-                    hostAppPackageInfo.versionCode
-                }
-
-                val lastUpdateTime = maxOf(
-                    hostAppPackageInfo.lastUpdateTime,
-                    runCatching {
-                        context.packageManager.getPackageInfo(
-                            AppProperties.PROJECT_NAMESPACE,
-                            0
-                        ).lastUpdateTime
-                    }.getOrDefault(hostAppPackageInfo.lastUpdateTime)
-                )
-
-                val hookInfoBuilder = FileInputStream(hookInfoFile).use {
-                    runCatching {
-                        Configs.HookInfo.newBuilder().mergeFrom(it)
-                    }.getOrNull() ?: Configs.HookInfo.newBuilder()
-                }
-                if (hookInfoBuilder.generation != ConfigManager.module.hookInfoGeneration.value ||
-                    hookInfoBuilder.lastUpdateTime < lastUpdateTime ||
-                    hookInfoBuilder.hostVersionCode != hostAppVersionCode ||
-                    hookInfoBuilder.moduleVersionCode != BuildConfig.VERSION_CODE ||
-                    hookInfoBuilder.moduleVersionName != BuildConfig.VERSION_NAME
-                ) {
-                    YLog.info("$TAG: hookInfo is outdated, will re-generate")
-                    return@runCatching
-                }
-
-                if (ConfigManager.module.hookInfoSource.value == ModuleConfigProvider.HOOK_INFO_SOURCE_UNTRUSTED_OVERLAY) {
-                    YLog.warn(
-                        "$TAG: Loading custom HookInfo from UNTRUSTED SOURCES may cause malfunctions." +
-                            " You will LOSE the right to submit bug reports to maintainers until you clear custom HookInfo!"
-                    )
-                }
-
-                return hookInfoBuilder.build()
-            }.onFailure {
-                YLog.error("$TAG: failed to read hookInfo: ", it)
+            val hostAppPackageInfo = context.packageManager.getPackageInfo(
+                context.packageName,
+                0
+            )
+            val hostAppVersionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                hostAppPackageInfo.longVersionCode.toInt()
+            } else {
+                @Suppress("DEPRECATION")
+                hostAppPackageInfo.versionCode
             }
 
-            // HookInfo rebuild is required at this stage
-            val generatedHookInfo = initHookInfo(context)
-            runCatching {
+            val lastUpdateTime = maxOf(
+                hostAppPackageInfo.lastUpdateTime,
+                runCatching {
+                    context.packageManager.getPackageInfo(
+                        AppProperties.PROJECT_NAMESPACE,
+                        0
+                    ).lastUpdateTime
+                }.getOrDefault(hostAppPackageInfo.lastUpdateTime)
+            )
+
+            val cachedHookInfoFile = File(context.cacheDir, HookInfoFiles.HOOK_INFO_FILE_NAME)
+            val cachedHookInfoBuilder = runCatching {
+                if (!(cachedHookInfoFile.isFile && cachedHookInfoFile.canRead())) {
+                    YLog.warn("$TAG: hookInfoFile is not a file or can not be read")
+                    return@runCatching null
+                }
+
+                FileInputStream(cachedHookInfoFile).use {
+                    Configs.HookInfo.newBuilder().mergeFrom(it)
+                }
+            }.onFailure {
+                YLog.error("$TAG: failed to read cached hook info", it)
+            }.getOrNull()
+
+            cachedHookInfoBuilder?.let {
+                if (it.generation != ConfigManager.module.hookInfoGeneration.value ||
+                    it.lastUpdateTime < lastUpdateTime ||
+                    it.hostVersionCode != hostAppVersionCode ||
+                    it.moduleVersionCode != BuildConfig.VERSION_CODE ||
+                    it.moduleVersionName != BuildConfig.VERSION_NAME
+                ) {
+                    YLog.warn("$TAG: hookInfo is outdated, will re-generate")
+                    return@let
+                }
+
+                YLog.info("$TAG: cached hook info source: ${ConfigManager.module.hookInfoSource.value}")
+                return it.build()
+            }
+
+            YLog.info("$TAG: re-generating hook info")
+
+            val hookInfoPresetJson = runCatching {
                 if (ConfigManager.module.hookInfoSource.value == ModuleConfigProvider.HOOK_INFO_SOURCE_BUILTIN) {
                     // skip custom preset loading when not required (source BUILTIN) or not accepted;
                     // an untrusted preset may be rejected on import in the future, leaving its overlay unapplied.
                     YLog.info("$TAG: no custom preset to import, or import not accepted")
-                    return@runCatching
+                    return@runCatching null
                 } else if (HookInfoFiles.HOOK_INFO_PRESET_FILE_NAME !in YukiHook.Module.sharedFiles.list()) {
-                    YLog.info("$TAG: no custom hook info present, skipping loading")
-                    return@runCatching
-                } else if (ConfigManager.module.hookInfoSource.value == ModuleConfigProvider.HOOK_INFO_SOURCE_UNTRUSTED_OVERLAY) {
-                    YLog.warn(
-                        "$TAG: Loading custom HookInfo from UNTRUSTED SOURCES may cause malfunctions." +
-                            " You will LOSE the right to submit bug reports to maintainers until you clear custom HookInfo!"
-                    )
-                    // optional early return here for strict mode
-                }
-
-                val presetJsonFd = YukiHook.Module.sharedFiles.open(
-                    HookInfoFiles.HOOK_INFO_PRESET_FILE_NAME
-                )
-                if (presetJsonFd.statSize == 0L) {
-                    YLog.warn("$TAG: custom hook info preset file is empty")
-                    return@runCatching
-                }
-
-                val presetJsonText = YukiHook.Module.sharedFiles.readText(
-                    HookInfoFiles.HOOK_INFO_PRESET_FILE_NAME,
-                    Charsets.UTF_8
-                )
-                val hookInfoPresetJson = JSONObject(presetJsonText)
-                val customHookInfoJson = hookInfoPresetJson.optJSONObject("hookInfo") ?: run {
-                    YLog.warn("$TAG: custom hook info preset missing 'hookInfo' object")
-                    return@runCatching
-                }
-
-                // NOTE: JSON parsing accepts both snake_case and camelCase names, but the checks
-                // below only match the snake_case keys. If you author a preset using
-                // camelCase, these fields fall back to defaults, and a possibly stale custom HookInfo
-                // is loaded unconditionally, which may cause malfunction — that's on you.
-                val customModuleVersionCode = customHookInfoJson.optInt(
-                    "module_version_code",
-                    BuildConfig.VERSION_CODE
-                )
-                val customModuleVersionName = customHookInfoJson.optString(
-                    "module_version_name",
-                    BuildConfig.VERSION_NAME
-                )
-                val customHostVersionCode = (customHookInfoJson.opt("host_version_code") as? Int) ?: run {
-                    YLog.warn("$TAG: custom hook info preset missing 'host_version_code'")
-                    generatedHookInfo.hostVersionCode
-                }
-
-                // before merging custom hook info into final hook info, verify version validity
-                if (customModuleVersionCode != generatedHookInfo.moduleVersionCode ||
-                    customModuleVersionName != generatedHookInfo.moduleVersionName ||
-                    customHostVersionCode != generatedHookInfo.hostVersionCode
+                    YLog.warn("$TAG: no custom hook info present, skipping loading")
+                    return@runCatching null
+                } else if (
+                    YukiHook.Module.sharedFiles.open(
+                        HookInfoFiles.HOOK_INFO_PRESET_FILE_NAME
+                    ).statSize == 0L
                 ) {
-                    YLog.warn("$TAG: custom hook info version mismatch, skipping loading")
-                    return@runCatching
+                    YLog.warn("$TAG: custom hook info preset file is empty, skipping loading")
+                    return@runCatching null
                 }
 
-                val declaredSignature = hookInfoPresetJson.optString("signature")
-                YLog.info("$TAG: custom hook info preset signature: $declaredSignature")
+                val presetJson = JSONObject(
+                    YukiHook.Module.sharedFiles.readText(
+                        HookInfoFiles.HOOK_INFO_PRESET_FILE_NAME,
+                        Charsets.UTF_8
+                    )
+                )
+
+                val declaredSignature = presetJson.optString("signature")
+
                 // "signature" not included for signature checking
-                hookInfoPresetJson.remove("signature")
+                presetJson.remove("signature")
                 val canonicalPresetBytes = JsonCanonicalizer(
-                    hookInfoPresetJson.toString()
+                    presetJson.toString()
                 ).encodedString.toByteArray(Charsets.UTF_8)
 
                 val signatureVerified = declaredSignature.isNotBlank() && ByteArrayInputStream(canonicalPresetBytes).use { stream ->
@@ -1564,49 +1523,112 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                         Base64.decode(SignatureKeys.HOOK_INFO_PRESET_PUBLIC_KEY_B64)
                     )
                 }
-                if (signatureVerified) {
+
+                val trusted = ConfigManager.module.hookInfoSource.value.let { hookInfoSource ->
+                    (hookInfoSource == ModuleConfigProvider.HOOK_INFO_SOURCE_TRUSTED_OVERLAY) ||
+                        (hookInfoSource == ModuleConfigProvider.HOOK_INFO_SOURCE_TRUSTED_REPLACE)
+                }
+                // A trusted source with a missing or invalid signature is treated as a serious mismatch.
+                if (trusted && !signatureVerified) {
+                    YLog.error("$TAG: custom hook info trust state does not match the selected source, skipping preset")
+                    null
+                } else if (signatureVerified) {
                     YLog.info("$TAG: custom hook info signature verified")
+                    presetJson
                 } else {
                     if (declaredSignature.isBlank()) {
                         YLog.warn("$TAG: custom hook info has no signature")
                     } else {
-                        YLog.warn("$TAG: custom hook info signature verification failed, expected: $declaredSignature")
+                        YLog.warn("$TAG: custom hook info signature verification failed, declared signature: $declaredSignature")
                     }
-                }
-
-                // do not overlay lastUpdateTime and generation fields from auto-generated HookInfo
-                val snapshotLastUpdateTime = generatedHookInfo.lastUpdateTime
-                val snapshotGeneration = generatedHookInfo.generation
-
-                YLog.warn("$TAG: merging custom hook info into hookInfo")
-                generatedHookInfo.apply {
-                    applyFrom(customHookInfoJson)
-                    lastUpdateTime = snapshotLastUpdateTime
-                    generation = snapshotGeneration
+                    YLog.warn(
+                        "$TAG: Loading custom HookInfo from UNTRUSTED SOURCES may cause malfunctions." +
+                            " You will LOSE the right to submit bug reports to maintainers until you clear custom HookInfo!"
+                    )
+                    presetJson
                 }
             }.onFailure {
-                YLog.error("$TAG: failed to merge custom hook info", it)
+                YLog.error("$TAG: failed to load custom hook info preset", it)
+            }.getOrNull()
+
+            val customHookInfoBuilder = runCatching {
+                hookInfoPresetJson?.getJSONObject("hookInfo")?.let { customHookInfoJson ->
+                    // NOTE: JSON parsing accepts both snake_case and camelCase names, but the checks
+                    // below only match the snake_case keys. If you author a preset using
+                    // camelCase, these fields fall back to defaults, and a possibly stale custom HookInfo
+                    // is loaded unconditionally, which may cause malfunction — that's on you.
+                    val customModuleVersionCode = customHookInfoJson.optInt(
+                        "module_version_code",
+                        BuildConfig.VERSION_CODE
+                    )
+                    val customModuleVersionName = customHookInfoJson.optString(
+                        "module_version_name",
+                        BuildConfig.VERSION_NAME
+                    )
+                    val customHostVersionCode = (customHookInfoJson.opt("host_version_code") as? Int) ?: run {
+                        YLog.warn("$TAG: custom hook info preset missing 'host_version_code'; treat as $hostAppVersionCode")
+                        hostAppVersionCode
+                    }
+
+                    // before merging custom hook info into final hook info, verify version validity
+                    if (customModuleVersionCode != BuildConfig.VERSION_CODE ||
+                        customModuleVersionName != BuildConfig.VERSION_NAME ||
+                        customHostVersionCode != hostAppVersionCode
+                    ) {
+                        YLog.warn("$TAG: custom hook info version mismatch, skipping loading")
+                        null
+                    } else {
+                        Configs.HookInfo.newBuilder().apply {
+                            JsonFormat.parser().ignoringUnknownFields().merge(
+                                customHookInfoJson.toString(),
+                                this
+                            )
+                        }
+                    }
+                }
+            }.onFailure {
+                YLog.warn("$TAG: failed to parse custom hook info from preset", it)
+            }.getOrNull()
+
+            val mergeStrategy = hookInfoPresetJson?.optString("strategy", "overlay")
+            if (mergeStrategy == "replace" && customHookInfoBuilder != null) {
+                YLog.info("$TAG: custom hook info replacement applied")
+                return customHookInfoBuilder.apply {
+                    // Restore runtime metadata that must not come from a preset.
+                    this.moduleVersionCode = BuildConfig.VERSION_CODE
+                    this.moduleVersionName = BuildConfig.VERSION_NAME
+                    this.hostVersionCode = hostAppVersionCode
+                    this.generation = ConfigManager.module.hookInfoGeneration.value
+                    this.lastUpdateTime = lastUpdateTime
+                }.build().also {
+                    FileOutputStream(cachedHookInfoFile).use { o ->
+                        it.writeTo(o)
+                    }
+                }
             }
 
-            return generatedHookInfo.build().also {
-                val hookInfoFile = File(context.cacheDir, HookInfoFiles.HOOK_INFO_FILE_NAME)
-                if (hookInfoFile.exists()) {
-                    hookInfoFile.delete()
+            val builtinHookInfoBuilder = initHookInfo(context)
+            if (mergeStrategy == "overlay") {
+                customHookInfoBuilder?.let {
+                    // do not overlay lastUpdateTime and generation fields from auto-generated HookInfo
+                    val snapshotLastUpdateTime = builtinHookInfoBuilder.lastUpdateTime
+                    val snapshotGeneration = builtinHookInfoBuilder.generation
+
+                    YLog.warn("$TAG: merging custom hook info into hookInfo")
+                    builtinHookInfoBuilder?.apply {
+                        applyFrom(it.build())
+
+                        this.lastUpdateTime = snapshotLastUpdateTime
+                        this.generation = snapshotGeneration
+                    }
                 }
-                FileOutputStream(hookInfoFile).use { o ->
+            }
+
+            return builtinHookInfoBuilder.build().also {
+                FileOutputStream(cachedHookInfoFile).use { o ->
                     it.writeTo(o)
                 }
             }
-        }
-
-        private fun Configs.HookInfo.Builder.applyFrom(hookInfoJson: JSONObject) {
-            val preset = Configs.HookInfo.newBuilder().apply {
-                JsonFormat.parser().ignoringUnknownFields().merge(
-                    hookInfoJson.toString(),
-                    this
-                )
-            }.build()
-            this.applyFrom(preset)
         }
 
         private fun Message.Builder.applyFrom(hookInfoMessage: Message) {

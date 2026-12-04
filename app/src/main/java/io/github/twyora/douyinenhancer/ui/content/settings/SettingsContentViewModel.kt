@@ -302,11 +302,24 @@ class SettingsContentViewModel : ViewModel() {
                 )
             }
 
+        val strategy = customHookInfoJson.optString("strategy", "overlay")
+        require(strategy == "overlay" || strategy == "replace") {
+            "unrecognized strategy: '$strategy'"
+        }
+
         if (signatureVerified) {
-            ConfigManager.module.hookInfoSource.value = ModuleConfigProvider.HOOK_INFO_SOURCE_TRUSTED_OVERLAY
+            ConfigManager.module.hookInfoSource.value = if (strategy == "overlay") {
+                ModuleConfigProvider.HOOK_INFO_SOURCE_TRUSTED_OVERLAY
+            } else {
+                ModuleConfigProvider.HOOK_INFO_SOURCE_TRUSTED_REPLACE
+            }
             sendSnack(SnackEvent(R.string.import_success_restart_required))
         } else {
-            ConfigManager.module.hookInfoSource.value = ModuleConfigProvider.HOOK_INFO_SOURCE_UNTRUSTED_OVERLAY
+            ConfigManager.module.hookInfoSource.value = if (strategy == "overlay") {
+                ModuleConfigProvider.HOOK_INFO_SOURCE_UNTRUSTED_OVERLAY
+            } else {
+                ModuleConfigProvider.HOOK_INFO_SOURCE_UNTRUSTED_REPLACE
+            }
             sendSnack(SnackEvent(R.string.untrusted_obfuscation_map))
         }
 

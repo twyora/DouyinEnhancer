@@ -49,17 +49,22 @@
     },
     ...
   },
+  // overlay / replace
+  "strategy": "<strategy>",
   // 可选，用于标识官方配置和用户自定义配置。
   // 缺失签名或者签名错误不会导致导入失败。
   "signature": "..."
 }
 ```
 
-> 自定义映射中的`hookInfo`会与模块内建生成的`hookInfo`以 **覆盖式合并**：
+> 当导入策略为 overlay 时，自定义映射中的 `hookInfo` 会与模块内建生成的 `hookInfo` 以 **覆盖式合并**：
 > 显式填写的字段覆盖对应生成值，未填写的字段则保留内建结果不变。
 >
-> 例如，仅设置`hookInfo.<class_name>.<method_name>.name`、而未设置其`<parameters>.values`时，
+> 例如，仅设置 `hookInfo.<class_name>.<method_name>.name`、而未设置其 `<parameters>.values` 时，
 > 合并后该方法的名称取显式填写的值，参数列表仍沿用内建生成的结果。
+
+> 当导入策略为 replace 时，模块仅使用自定义映射中的 `hookInfo` 作为 hook 信息以支撑其正常工作，
+> 请确保此时你导入的映射表是完整的，缺失字段将导致依赖该映射字段的 Hooker 停止工作。
 
 **注意**：自定义混淆映射表虽带有签名字段，且签名校验失败也不会导致模块拒绝加载，
 但导入错误的映射表可能造成模块功能失效、甚至导致模块或宿主崩溃。
