@@ -587,7 +587,7 @@
         }
       }
     },
-    "listen_awme_filter": {
+    "listen_aweme_filter": {
       "class": {
         "name": "X.1IN0"
       },
