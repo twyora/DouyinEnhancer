@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import com.highcapable.yukihookapi.YukiHook
+import com.highcapable.yukihookapi.hook.log.YLog
 import io.github.twyora.douyinenhancer.BuildConfig
 import io.github.twyora.douyinenhancer.R
 import io.github.twyora.douyinenhancer.config.ConfigManager
@@ -302,11 +303,24 @@ class SettingsContentViewModel : ViewModel() {
                 )
             }
 
+        val strategy = customHookInfoJson.optString("strategy", "overlay")
+        require(strategy == "overlay" || strategy == "replace") {
+            "unrecognized strategy: '$strategy'"
+        }
+
         if (signatureVerified) {
-            ConfigManager.module.hookInfoSource.value = ModuleConfigProvider.HOOK_INFO_SOURCE_TRUSTED_OVERLAY
+            ConfigManager.module.hookInfoSource.value = if (strategy == "overlay") {
+                ModuleConfigProvider.HOOK_INFO_SOURCE_TRUSTED_OVERLAY
+            } else {
+                ModuleConfigProvider.HOOK_INFO_SOURCE_TRUSTED_REPLACE
+            }
             sendSnack(SnackEvent(R.string.import_success_restart_required))
         } else {
-            ConfigManager.module.hookInfoSource.value = ModuleConfigProvider.HOOK_INFO_SOURCE_UNTRUSTED_OVERLAY
+            ConfigManager.module.hookInfoSource.value = if (strategy == "overlay") {
+                ModuleConfigProvider.HOOK_INFO_SOURCE_UNTRUSTED_OVERLAY
+            } else {
+                ModuleConfigProvider.HOOK_INFO_SOURCE_UNTRUSTED_REPLACE
+            }
             sendSnack(SnackEvent(R.string.untrusted_obfuscation_map))
         }
 

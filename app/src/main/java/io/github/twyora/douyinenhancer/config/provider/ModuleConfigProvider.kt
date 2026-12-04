@@ -27,5 +27,7 @@ class ModuleConfigProvider(
         const val HOOK_INFO_SOURCE_BUILTIN = 0
         const val HOOK_INFO_SOURCE_TRUSTED_OVERLAY = 1
         const val HOOK_INFO_SOURCE_UNTRUSTED_OVERLAY = 2
+        const val HOOK_INFO_SOURCE_TRUSTED_REPLACE = 3
+        const val HOOK_INFO_SOURCE_UNTRUSTED_REPLACE = 4
     }
 }
