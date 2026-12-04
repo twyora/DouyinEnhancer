@@ -643,6 +643,9 @@ class MainActivity : ComponentActivity() {
                 onBypassListenAwemeChange = {
                     vm.setBypassListenAweme(it)
                 },
+                onPreserveAwemeRevisionChange = {
+                    vm.setPreserveAwemeRevision(it)
+                },
                 onBlockAutoReplayChange = {
                     vm.setBlockAutoReplay(it)
                 },

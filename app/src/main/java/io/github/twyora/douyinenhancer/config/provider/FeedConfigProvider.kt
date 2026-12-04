@@ -10,6 +10,7 @@ class FeedConfigProvider(
     }
 ) : AbsConfigProvider(kvConfig, ruleContextProvider) {
     val bypassListenAwemeRestriction = configItem(BYPASS_LISTEN_AWEME_RESTRICTION, false)
+    val preserveAwemeRevision = configItem(PRESERVE_AWEME_REVISION, false)
     val interceptDoubleTapDigg = configItem(FEED_DOUBLE_TAP_DIGG, false)
     val doubleTapOpenComment = configItem(FEED_DOUBLE_TAP_OPEN_COMMENT, false)
     val blockAutoReplay = configItem(FEED_BLOCK_AUTO_REPLAY, false)
@@ -18,6 +19,7 @@ class FeedConfigProvider(
 
     companion object {
         const val BYPASS_LISTEN_AWEME_RESTRICTION = "bypass_listen_aweme_restriction"
+        const val PRESERVE_AWEME_REVISION = "preserve_aweme_revision"
         const val FEED_DOUBLE_TAP_DIGG = "disable_feed_double_tap_digg"
         const val FEED_DOUBLE_TAP_OPEN_COMMENT = "feed_double_tap_open_comment"
         const val FEED_BLOCK_AUTO_REPLAY = "block_feed_auto_replay"
