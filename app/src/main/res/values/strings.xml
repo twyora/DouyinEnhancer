@@ -29,6 +29,8 @@
     <string name="recommended_feed_filter_dialog_title">Recommended Feed Filter</string>
     <string name="pref_feed_bypass_listen_aweme_restriction_title">Bypass Listen Aweme Restriction</string>
     <string name="pref_feed_bypass_listen_aweme_restriction_summary">Skip the audio check when entering listen aweme mode</string>
+    <string name="pref_feed_preserve_aweme_revision_title">Preserve Feed Revisions</string>
+    <string name="pref_feed_preserve_aweme_revision_summary">Retain feed entries that would otherwise be revised</string>
     <string name="pref_feed_block_auto_replay_title">Block Auto Replay</string>
     <string name="pref_feed_block_auto_replay_summary">Pause video once playback completes</string>
     <string name="pref_feed_block_resume_playback_title">Block Resume Playback</string>

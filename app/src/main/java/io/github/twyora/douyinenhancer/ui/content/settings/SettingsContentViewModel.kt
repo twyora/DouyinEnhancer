@@ -82,6 +82,7 @@ class SettingsContentViewModel : ViewModel() {
             interceptDoubleTapDigg.observe(),
             doubleTapOpenComment.observe(),
             bypassListenAwemeRestriction.observe(),
+            preserveAwemeRevision.observe(),
             blockAutoReplay.observe(),
             blockResumePlayback.observe(),
             keepInheritedSpeed.observe()
@@ -90,9 +91,10 @@ class SettingsContentViewModel : ViewModel() {
                 disableDoubleTapDigg = values[0],
                 doubleTapOpenComment = values[1],
                 bypassListenAweme = values[2],
-                blockAutoReplay = values[3],
-                blockAutoResumePlayback = values[4],
-                keepInheritedSpeed = values[5]
+                preserveAwemeRevision = values[3],
+                blockAutoReplay = values[4],
+                blockAutoResumePlayback = values[5],
+                keepInheritedSpeed = values[6]
             )
         }
     }
@@ -153,6 +155,7 @@ class SettingsContentViewModel : ViewModel() {
                     disableDoubleTapDigg = interceptDoubleTapDigg.defValue,
                     doubleTapOpenComment = doubleTapOpenComment.defValue,
                     bypassListenAweme = bypassListenAwemeRestriction.defValue,
+                    preserveAwemeRevision = preserveAwemeRevision.defValue,
                     blockAutoReplay = blockAutoReplay.defValue,
                     blockAutoResumePlayback = blockResumePlayback.defValue,
                     keepInheritedSpeed = keepInheritedSpeed.defValue
@@ -360,6 +363,10 @@ class SettingsContentViewModel : ViewModel() {
 
     fun setBlockResumePlayback(enable: Boolean) {
         ConfigManager.feed.blockResumePlayback.value = enable
+    }
+
+    fun setPreserveAwemeRevision(enable: Boolean) {
+        ConfigManager.feed.preserveAwemeRevision.value = enable
     }
 
     fun setKeepInheritedSpeed(enable: Boolean) {
