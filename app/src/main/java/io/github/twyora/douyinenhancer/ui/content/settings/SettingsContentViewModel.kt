@@ -83,6 +83,7 @@ class SettingsContentViewModel : ViewModel() {
             doubleTapOpenComment.observe(),
             bypassListenAwemeRestriction.observe(),
             preserveAwemeRevision.observe(),
+            forceProgressSeekBarVisible.observe(),
             forceDescTimeVisible.observe(),
             blockAutoReplay.observe(),
             blockResumePlayback.observe(),
@@ -93,10 +94,11 @@ class SettingsContentViewModel : ViewModel() {
                 doubleTapOpenComment = values[1],
                 bypassListenAweme = values[2],
                 preserveAwemeRevision = values[3],
-                forceDescTimeVisible = values[4],
-                blockAutoReplay = values[5],
-                blockAutoResumePlayback = values[6],
-                keepInheritedSpeed = values[7]
+                forceProgressSeekBarVisible = values[4],
+                forceDescTimeVisible = values[5],
+                blockAutoReplay = values[6],
+                blockAutoResumePlayback = values[7],
+                keepInheritedSpeed = values[8]
             )
         }
     }
@@ -158,6 +160,8 @@ class SettingsContentViewModel : ViewModel() {
                     doubleTapOpenComment = doubleTapOpenComment.defValue,
                     bypassListenAweme = bypassListenAwemeRestriction.defValue,
                     preserveAwemeRevision = preserveAwemeRevision.defValue,
+                    forceProgressSeekBarVisible = forceProgressSeekBarVisible.defValue,
+                    forceDescTimeVisible = forceDescTimeVisible.defValue,
                     blockAutoReplay = blockAutoReplay.defValue,
                     blockAutoResumePlayback = blockResumePlayback.defValue,
                     keepInheritedSpeed = keepInheritedSpeed.defValue
@@ -382,6 +386,14 @@ class SettingsContentViewModel : ViewModel() {
 
     fun setPreserveAwemeRevision(enable: Boolean) {
         ConfigManager.feed.preserveAwemeRevision.value = enable
+    }
+
+    fun setForceProgressSeekBarVisible(enable: Boolean) {
+        ConfigManager.feed.forceProgressSeekBarVisible.value = enable
+    }
+
+    fun setForceDescTimeVisible(enable: Boolean) {
+        ConfigManager.feed.forceDescTimeVisible.value = enable
     }
 
     fun setKeepInheritedSpeed(enable: Boolean) {

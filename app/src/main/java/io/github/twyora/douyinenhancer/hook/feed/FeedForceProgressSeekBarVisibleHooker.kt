@@ -5,6 +5,7 @@ import com.highcapable.yukihookapi.extension.kavaref.intercept
 import com.highcapable.yukihookapi.hook.core.YukiHookCreator
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.highcapable.yukihookapi.hook.log.YLog
+import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.hook.DouyinPackage
 import io.github.twyora.douyinenhancer.hook.HookOnMainProcess
 import io.github.twyora.douyinenhancer.utils.reflect.resolveMethodOrNull
@@ -20,6 +21,11 @@ object FeedForceProgressSeekBarVisibleHooker : YukiBaseHooker() {
         get() = DouyinPackage.instance
 
     override fun onHook() {
+        if (!ConfigManager.feed.forceProgressSeekBarVisible.value) {
+            YLog.info("$TAG: force progress seek bar visible is disabled, skipping hook")
+            return
+        }
+
         installForceProgressSeekBarVisibleHook()
     }
 

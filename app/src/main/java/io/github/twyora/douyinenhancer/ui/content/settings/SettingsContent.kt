@@ -158,6 +158,14 @@ fun SettingsContentFeedSection(
         }
 
         SwitchPreferenceItem(
+            title = stringResource(R.string.pref_feed_force_progress_seek_bar_visible_title),
+            summary = stringResource(R.string.pref_feed_force_progress_seek_bar_visible_summary),
+            checked = feedState.forceProgressSeekBarVisible
+        ) {
+            feedActions.onForceProgressSeekBarVisibleChange(it)
+        }
+
+        SwitchPreferenceItem(
             title = stringResource(R.string.pref_feed_force_desc_time_visible_title),
             summary = stringResource(R.string.pref_feed_force_desc_time_visible_summary),
             checked = feedState.forceDescTimeVisible
@@ -345,6 +353,7 @@ fun SettingsContentPreview() {
                 doubleTapOpenComment = false,
                 bypassListenAweme = false,
                 preserveAwemeRevision = false,
+                forceProgressSeekBarVisible = false,
                 forceDescTimeVisible = false,
                 blockAutoReplay = false,
                 blockAutoResumePlayback = false,
@@ -369,6 +378,7 @@ fun SettingsContentPreview() {
                 onDoubleTabOpenCommentChange = {},
                 onBypassListenAwemeChange = {},
                 onPreserveAwemeRevisionChange = {},
+                onForceProgressSeekBarVisibleChange = {},
                 onForceDescTimeVisibleChange = {},
                 onBlockAutoReplayChange = {},
                 onBlockResumePlaybackChange = {},
