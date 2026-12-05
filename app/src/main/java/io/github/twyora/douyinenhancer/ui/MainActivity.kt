@@ -649,6 +649,9 @@ class MainActivity : ComponentActivity() {
                 onForceDescTimeVisibleChange = {
                     vm.setForceDescTimeVisible(it)
                 },
+                onForceProgressSeekBarVisibleChange = {
+                    vm.setForceProgressSeekBarVisible(it)
+                },
                 onBlockAutoReplayChange = {
                     vm.setBlockAutoReplay(it)
                 },
