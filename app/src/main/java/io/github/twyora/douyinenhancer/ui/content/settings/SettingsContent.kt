@@ -158,6 +158,14 @@ fun SettingsContentFeedSection(
         }
 
         SwitchPreferenceItem(
+            title = stringResource(R.string.pref_feed_force_desc_time_visible_title),
+            summary = stringResource(R.string.pref_feed_force_desc_time_visible_summary),
+            checked = feedState.forceDescTimeVisible
+        ) {
+            feedActions.onForceDescTimeVisibleChange(it)
+        }
+
+        SwitchPreferenceItem(
             title = stringResource(R.string.pref_feed_block_auto_replay_title),
             summary = stringResource(R.string.pref_feed_block_auto_replay_summary),
             checked = feedState.blockAutoReplay
@@ -337,6 +345,7 @@ fun SettingsContentPreview() {
                 doubleTapOpenComment = false,
                 bypassListenAweme = false,
                 preserveAwemeRevision = false,
+                forceDescTimeVisible = false,
                 blockAutoReplay = false,
                 blockAutoResumePlayback = false,
                 keepInheritedSpeed = false
@@ -360,6 +369,7 @@ fun SettingsContentPreview() {
                 onDoubleTabOpenCommentChange = {},
                 onBypassListenAwemeChange = {},
                 onPreserveAwemeRevisionChange = {},
+                onForceDescTimeVisibleChange = {},
                 onBlockAutoReplayChange = {},
                 onBlockResumePlaybackChange = {},
                 onKeepInheritedSpeedChange = {}

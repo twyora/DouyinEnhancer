@@ -83,6 +83,7 @@ class SettingsContentViewModel : ViewModel() {
             doubleTapOpenComment.observe(),
             bypassListenAwemeRestriction.observe(),
             preserveAwemeRevision.observe(),
+            forceDescTimeVisible.observe(),
             blockAutoReplay.observe(),
             blockResumePlayback.observe(),
             keepInheritedSpeed.observe()
@@ -92,9 +93,10 @@ class SettingsContentViewModel : ViewModel() {
                 doubleTapOpenComment = values[1],
                 bypassListenAweme = values[2],
                 preserveAwemeRevision = values[3],
-                blockAutoReplay = values[4],
-                blockAutoResumePlayback = values[5],
-                keepInheritedSpeed = values[6]
+                forceDescTimeVisible = values[4],
+                blockAutoReplay = values[5],
+                blockAutoResumePlayback = values[6],
+                keepInheritedSpeed = values[7]
             )
         }
     }
