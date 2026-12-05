@@ -42,6 +42,10 @@ A small Xposed module that adds quality-of-life features to Douyin
 - Keep Clean Mode when switching feeds
 - Keep playback speed when switching feeds
 - Unfilter save-to-album entry for in-today-publish
+- Prevent modifications to feed items
+- Always show feed progress bar
+- Always show description time
+- Clean share links when copying
 
 ---
 See more about future development: [PM.md](PM.md)
