@@ -171,6 +171,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         hookInfo.feedBellowDescTimeComponentRegister,
         classLoader
     )
+    val proSeekBarStateContextImpl = ProSeekBarStateContextImplModule(hookInfo.proSeekBarStateContextImpl, classLoader)
 
     class CommentImageStructModule internal constructor(
         private val configs: Configs.CommentImageStruct,
@@ -1185,6 +1186,20 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         fun shouldBind() = Method(
             configs.shouldBind.nameOrNull,
             configs.shouldBind.parameters.valuesListOrNull
+        )
+    }
+
+    class ProSeekBarStateContextImplModule internal constructor(
+        private val configs: Configs.ProSeekBarStateContextImpl,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun setVisibility() = Method(
+            configs.setVisibility.nameOrNull,
+            configs.setVisibility.parameters.valuesListOrNull
         )
     }
 
@@ -5810,6 +5825,61 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             populateFailedMsg.format(
                                 TAG,
                                 Configs.FeedBellowDescTimeComponentRegister.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                proSeekBarStateContextImpl = proSeekBarStateContextImpl {
+                    runCatching {
+                        val stateContextImplClassData = bridge.getClassData(
+                            "com.ss.android.ugc.aweme.o.seekbar.core.context.ProSeekBarStateContextImpl"
+                        )
+                        val visibilityFieldData = stateContextImplClassData?.let {
+                            bridge.findField {
+                                searchClasses = listOf(it)
+                                matcher {
+                                    addReadMethod {
+                                        declaredClass = it.name
+                                        name = "getVisibility"
+                                    }
+                                }
+                            }.singleOrNull()
+                        }
+                        val setVisibilityMethodData = visibilityFieldData?.let {
+                            bridge.findMethod {
+                                searchClasses = listOf(stateContextImplClassData)
+                                matcher {
+                                    returnType = "void"
+                                    paramCount = 2
+                                    addUsingField {
+                                        descriptor = it.descriptor
+                                    }
+                                }
+                            }.singleOrNull()
+                        }
+
+                        requireAllNotNullThen(
+                            stateContextImplClassData,
+                            setVisibilityMethodData
+                        ) { classData, setVisibilityMethod ->
+                            class_ = class_ {
+                                name = classData.name
+                            }
+                            setVisibility = method {
+                                name = setVisibilityMethod.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(setVisibilityMethod.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.ProSeekBarStateContextImpl.getDescriptor().name
                             ),
                             it
                         )

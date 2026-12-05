@@ -32,6 +32,8 @@
     <string name="pref_feed_bypass_listen_aweme_restriction_summary">进入听抖音模式时不再进行音频版权校验</string>
     <string name="pref_feed_preserve_aweme_revision_title">阻止修订内容</string>
     <string name="pref_feed_preserve_aweme_revision_summary">保留原本会被修订处理的内容流条目</string>
+    <string name="pref_feed_force_progress_seek_bar_visible_title">显示视频进度条</string>
+    <string name="pref_feed_force_progress_seek_bar_visible_summary">使内容流中的进度条始终保持可见</string>
     <string name="pref_feed_force_desc_time_visible_title">显示发布时间</string>
     <string name="pref_feed_force_desc_time_visible_summary">使内容流中的发布时间始终保持可见</string>
     <string name="pref_feed_block_auto_replay_title">阻止自动重播</string>

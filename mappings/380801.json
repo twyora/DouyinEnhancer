@@ -104,6 +104,20 @@
         }
       }
     },
+    "pro_seek_bar_state_context_impl": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.o.seekbar.core.context.ProSeekBarStateContextImpl"
+      },
+      "set_visibility": {
+        "name": "LJIIZILJ",
+        "parameters": {
+          "values": [
+            "int",
+            "X.1IZG"
+          ]
+        }
+      }
+    },
     "comment_image_save_download_listener": {
       "class": {
         "name": "X.1213"
@@ -1251,5 +1265,5 @@
     }
   },
   "strategy": "replace",
-  "signature": "mauFZpB3Z0iQMue9vcQa/CNZxMR287v/XbUoNLlpev9qbqzDkC20X+mOWIIpX3f0b4UQqRxGgdvGOcz8BZ2njhr+4jqMvzvv62jT0c/n649SlX/4u9kAjK2ib/Di10f77Q4U9xEaWBw/WG3lezR8F4ohkMcU3KEdiEPK59kuBN+atoCtHpSpfHWaa8WouyJAINQrpuNtZwtXTZKcuv/sxioqQ7tu6YQy3lAWYP+MX3DhKot1ZB+i2SrgJcw9y88CGO5uuyJUa/o/yrYE8u0obYVhDLncKQFNcupCGetw9f1Fu1LvN4ArVFgxjOZM4Au4fGWCTZ6MSOpIQLz8PpU6qw=="
+  "signature": "Az6uoniTI0RPjZo5NwJPBDPwd39pR/90gvwprWWBtVS5+TKg/pm+pYbflC32/7MtQ8IzNxNG5jijlDxeFNPxZm2z1gip1wnRQYPezy/u+NuwnUDPkiyI+1oLDHwm8upZT2/J7b5dKSlpjhn6xi/vsFQGiFuI+Q+vCA89ouPnbjaJGr3xB+4vFKcyIeXWIJXYT98M653jLTQBEDnBDI6sDhbWmZTsYHg1eLKjv2NH/Z/PpjRFfVLI4ZClSXyheMBTAgakkVk2ghWl1AXs2xlM2bOaze/vtKOtY0+01Nkr0I1s9Olnezpe0NlQvRxzj08BzTmE2LVFA/MHJwKJZPJxOA=="
 }

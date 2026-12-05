@@ -521,6 +521,11 @@ message FeedBellowDescTimeComponentRegister {
   optional Method should_bind = 2;
 }
 
+message ProSeekBarStateContextImpl {
+  optional Class class = 1;
+  optional Method set_visibility = 2;
+}
+
 message HookInfo {
   uint64 last_update_time = 1;
   uint32 module_version_code = 2;
@@ -595,6 +600,7 @@ message HookInfo {
   optional SharePanelBtn share_panel_btn = 82;
   optional CombineReviseStrategyFactory combine_revise_strategy_factory = 83;
   optional FeedBellowDescTimeComponentRegister feed_bellow_desc_time_component_register = 84;
+  optional ProSeekBarStateContextImpl pro_seek_bar_state_context_impl = 85;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65;
 }
