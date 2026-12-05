@@ -172,6 +172,8 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         classLoader
     )
     val proSeekBarStateContextImpl = ProSeekBarStateContextImplModule(hookInfo.proSeekBarStateContextImpl, classLoader)
+    val shareLinkConfig = ShareLinkConfigModule(hookInfo.shareLinkConfig, classLoader)
+    val shareLinkHelper = ShareLinkHelperModule(hookInfo.shareLinkHelper, classLoader)
 
     class CommentImageStructModule internal constructor(
         private val configs: Configs.CommentImageStruct,
@@ -1200,6 +1202,27 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         fun setVisibility() = Method(
             configs.setVisibility.nameOrNull,
             configs.setVisibility.parameters.valuesListOrNull
+        )
+    }
+
+    class ShareLinkConfigModule internal constructor(private val configs: Configs.ShareLinkConfig, private val classLoader: ClassLoader) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun tips() = Field(configs.tips.nameOrNull)
+
+        fun tail() = Field(configs.tail.nameOrNull)
+    }
+
+    class ShareLinkHelperModule internal constructor(private val configs: Configs.ShareLinkHelper, private val classLoader: ClassLoader) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun copyLink() = Method(
+            configs.copyLink.nameOrNull,
+            configs.copyLink.parameters.valuesListOrNull
         )
     }
 
@@ -5880,6 +5903,98 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             populateFailedMsg.format(
                                 TAG,
                                 Configs.ProSeekBarStateContextImpl.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                shareLinkConfig = shareLinkConfig {
+                    runCatching {
+                        val configClassData = bridge.getClassData(
+                            "com.ss.android.ugc.aweme.share.config.ShareLinkConfig"
+                        )
+                        val tipsFieldData = configClassData?.let {
+                            bridge.findField {
+                                searchClasses = listOf(it)
+                                matcher {
+                                    name = "tips"
+                                }
+                            }.singleOrNull()
+                        }
+                        val tailFieldData = configClassData?.let {
+                            bridge.findField {
+                                searchClasses = listOf(it)
+                                matcher {
+                                    name = "tail"
+                                }
+                            }.singleOrNull()
+                        }
+
+                        requireAllNotNullThen(
+                            configClassData,
+                            tipsFieldData,
+                            tailFieldData
+                        ) { classData, tipsField, tailField ->
+                            class_ = class_ {
+                                name = classData.name
+                            }
+                            tips = field {
+                                name = tipsField.name
+                            }
+                            tail = field {
+                                name = tailField.name
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.ShareLinkConfig.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                shareLinkHelper = shareLinkHelper {
+                    runCatching {
+                        val copyLinkMethodData = bridge.findMethod {
+                            matcher {
+                                returnType = "void"
+                                paramCount = 4
+                                params {
+                                    add("com.ss.android.ugc.aweme.share.config.ShareLinkConfig")
+                                    add("android.content.Context")
+                                    add("java.lang.String")
+                                    add("kotlin.jvm.functions.Function1")
+                                }
+                                usingStrings {
+                                    add {
+                                        value = "UrlShorter"
+                                        matchType = StringMatchType.Contains
+                                    }
+                                }
+                            }
+                        }.singleOrNull()
+
+                        requireNotNullThen(copyLinkMethodData) { copyLinkMethod ->
+                            class_ = class_ {
+                                name = copyLinkMethod.className
+                            }
+                            copyLink = method {
+                                name = copyLinkMethod.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(copyLinkMethod.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.ShareLinkHelper.getDescriptor().name
                             ),
                             it
                         )

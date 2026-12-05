@@ -85,6 +85,7 @@ class SettingsContentViewModel : ViewModel() {
             preserveAwemeRevision.observe(),
             forceProgressSeekBarVisible.observe(),
             forceDescTimeVisible.observe(),
+            purifyShareLink.observe(),
             blockAutoReplay.observe(),
             blockResumePlayback.observe(),
             keepInheritedSpeed.observe()
@@ -96,9 +97,10 @@ class SettingsContentViewModel : ViewModel() {
                 preserveAwemeRevision = values[3],
                 forceProgressSeekBarVisible = values[4],
                 forceDescTimeVisible = values[5],
-                blockAutoReplay = values[6],
-                blockAutoResumePlayback = values[7],
-                keepInheritedSpeed = values[8]
+                purifyShareLink = values[6],
+                blockAutoReplay = values[7],
+                blockAutoResumePlayback = values[8],
+                keepInheritedSpeed = values[9]
             )
         }
     }
@@ -162,6 +164,7 @@ class SettingsContentViewModel : ViewModel() {
                     preserveAwemeRevision = preserveAwemeRevision.defValue,
                     forceProgressSeekBarVisible = forceProgressSeekBarVisible.defValue,
                     forceDescTimeVisible = forceDescTimeVisible.defValue,
+                    purifyShareLink = purifyShareLink.defValue,
                     blockAutoReplay = blockAutoReplay.defValue,
                     blockAutoResumePlayback = blockResumePlayback.defValue,
                     keepInheritedSpeed = keepInheritedSpeed.defValue
@@ -394,6 +397,10 @@ class SettingsContentViewModel : ViewModel() {
 
     fun setForceDescTimeVisible(enable: Boolean) {
         ConfigManager.feed.forceDescTimeVisible.value = enable
+    }
+
+    fun setPurifyShareLink(enable: Boolean) {
+        ConfigManager.feed.purifyShareLink.value = enable
     }
 
     fun setKeepInheritedSpeed(enable: Boolean) {

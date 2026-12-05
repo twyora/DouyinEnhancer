@@ -652,6 +652,9 @@ class MainActivity : ComponentActivity() {
                 onForceProgressSeekBarVisibleChange = {
                     vm.setForceProgressSeekBarVisible(it)
                 },
+                onPurifyShareLinkChange = {
+                    vm.setPurifyShareLink(it)
+                },
                 onBlockAutoReplayChange = {
                     vm.setBlockAutoReplay(it)
                 },

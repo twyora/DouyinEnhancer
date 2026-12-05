@@ -526,6 +526,17 @@ message ProSeekBarStateContextImpl {
   optional Method set_visibility = 2;
 }
 
+message ShareLinkConfig {
+  optional Class class = 1;
+  optional Field tips = 2;
+  optional Field tail = 3;
+}
+
+message ShareLinkHelper {
+  optional Class class = 1;
+  optional Method copy_link = 2;
+}
+
 message HookInfo {
   uint64 last_update_time = 1;
   uint32 module_version_code = 2;
@@ -601,6 +612,8 @@ message HookInfo {
   optional CombineReviseStrategyFactory combine_revise_strategy_factory = 83;
   optional FeedBellowDescTimeComponentRegister feed_bellow_desc_time_component_register = 84;
   optional ProSeekBarStateContextImpl pro_seek_bar_state_context_impl = 85;
+  optional ShareLinkConfig share_link_config = 86;
+  optional ShareLinkHelper share_link_helper = 87;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65;
 }

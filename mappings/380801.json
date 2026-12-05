@@ -118,6 +118,33 @@
         }
       }
     },
+    "share_link_config": {
+      "class": {
+        "name": "com.ss.android.ugc.aweme.share.config.ShareLinkConfig"
+      },
+      "tips": {
+        "name": "tips"
+      },
+      "tail": {
+        "name": "tail"
+      }
+    },
+    "share_link_helper": {
+      "class": {
+        "name": "X.0WQR"
+      },
+      "copy_link": {
+        "name": "LIZLLL",
+        "parameters": {
+          "values": [
+            "com.ss.android.ugc.aweme.share.config.ShareLinkConfig",
+            "android.content.Context",
+            "java.lang.String",
+            "kotlin.jvm.functions.Function1"
+          ]
+        }
+      }
+    },
     "comment_image_save_download_listener": {
       "class": {
         "name": "X.1213"
@@ -1265,5 +1292,5 @@
     }
   },
   "strategy": "replace",
-  "signature": "Az6uoniTI0RPjZo5NwJPBDPwd39pR/90gvwprWWBtVS5+TKg/pm+pYbflC32/7MtQ8IzNxNG5jijlDxeFNPxZm2z1gip1wnRQYPezy/u+NuwnUDPkiyI+1oLDHwm8upZT2/J7b5dKSlpjhn6xi/vsFQGiFuI+Q+vCA89ouPnbjaJGr3xB+4vFKcyIeXWIJXYT98M653jLTQBEDnBDI6sDhbWmZTsYHg1eLKjv2NH/Z/PpjRFfVLI4ZClSXyheMBTAgakkVk2ghWl1AXs2xlM2bOaze/vtKOtY0+01Nkr0I1s9Olnezpe0NlQvRxzj08BzTmE2LVFA/MHJwKJZPJxOA=="
+  "signature": "nlEMQgRXrbghjlNuGvfFWMz88gn0j/8YvA/p/BP8HYO3MUOxrMKj6xiPrFebL71N/b4NtYw/b6PUg/9b2c+x2osQDg9UAxMkrxSf4m9D4uQLPFk16dG1s2BpT8Sg4ctuuuBV71Py1IePvmI7ixn8zAEQBXHtkLJFXkht97uD/c8/Mq6EztottqVI3VysD/pzcB0/yV1dCBEU6gWibKXmFe9GqrklTPuHLvdG1GubNfyC/Efi6zOUryhCSUv8IePyu0Fp5EEIgtYu816I2Cd+U5kv/kUOMPcooKwDkVeNYcmKqAXwi5dVR0Xg4wS/3R4D7fW/cLpNicgDldnR3ncNXA=="
 }

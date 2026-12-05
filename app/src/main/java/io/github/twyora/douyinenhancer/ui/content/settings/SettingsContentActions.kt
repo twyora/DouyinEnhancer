@@ -22,6 +22,7 @@ class SettingsContentFeedActions(
     val onPreserveAwemeRevisionChange: (Boolean) -> Unit,
     val onForceProgressSeekBarVisibleChange: (Boolean) -> Unit,
     val onForceDescTimeVisibleChange: (Boolean) -> Unit,
+    val onPurifyShareLinkChange: (Boolean) -> Unit,
     val onBlockAutoReplayChange: (Boolean) -> Unit,
     val onBlockResumePlaybackChange: (Boolean) -> Unit,
     val onKeepInheritedSpeedChange: (Boolean) -> Unit
