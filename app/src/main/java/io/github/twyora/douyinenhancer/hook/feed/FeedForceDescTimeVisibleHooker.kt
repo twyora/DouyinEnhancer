@@ -1,0 +1,42 @@
+package io.github.twyora.douyinenhancer.hook.feed
+
+import com.highcapable.yukihookapi.extension.kavaref.intercept
+import com.highcapable.yukihookapi.hook.core.YukiHookCreator
+import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
+import com.highcapable.yukihookapi.hook.log.YLog
+import io.github.twyora.douyinenhancer.hook.DouyinPackage
+import io.github.twyora.douyinenhancer.hook.HookOnMainProcess
+import io.github.twyora.douyinenhancer.utils.reflect.resolveMethodOrNull
+
+/**
+ * This hook keeps description time visible in the feed.
+ */
+@HookOnMainProcess
+object FeedForceDescTimeVisibleHooker : YukiBaseHooker() {
+    private val TAG = this::class.simpleName
+
+    private val packageInstance
+        get() = DouyinPackage.instance
+
+    override fun onHook() {
+        installForceDescTimeVisibleHook()
+    }
+
+    private fun installForceDescTimeVisibleHook(): YukiHookCreator.MemberHooker<*>.Handle? =
+        packageInstance.feedBellowDescTimeComponentRegister.selfClass?.resolveMethodOrNull(
+            packageInstance.feedBellowDescTimeComponentRegister.shouldBind()
+        )?.intercept {
+            val visible = proceed<Boolean>()
+
+            if (visible != true) {
+                YLog.info("$TAG: forcing description time component visible")
+                true
+            } else {
+                visible
+            }
+        }?.apply {
+            onCallbackFailure { _, throwable ->
+                YLog.error("$TAG: failed to force description time visibility", throwable)
+            }
+        }
+}
