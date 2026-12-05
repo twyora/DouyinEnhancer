@@ -1,0 +1,43 @@
+name: Mirror release
+
+on:
+  release:
+    types: [ published ]
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      SRC_REPO: ${{ github.repository }}
+      DST_REPO: Xposed-Modules-Repo/io.github.twyora.douyinenhancer
+      TAG: ${{ github.event.release.tag_name }}
+      TITLE: ${{ github.event.release.name }}
+      BODY: ${{ github.event.release.body }}
+      PRERELEASE: ${{ github.event.release.prerelease }}
+    steps:
+      - name: Download assets
+        if: ${{ github.event.release.assets[0] != null }} # Skip download if no assets attached
+        env:
+          GH_TOKEN: ${{ github.token }} # Use built-in token to read source repo assets
+        run: |
+          mkdir -p assets
+          gh release download "$TAG" --repo "$SRC_REPO" --dir assets
+
+      - name: Mirror release (create or overwrite)
+        env:
+          GH_TOKEN: ${{ secrets.MIRROR_RELEASE_TOKEN }} # Token with write permission for destination repo
+        run: |
+          shopt -s nullglob
+          files=(assets/*)
+          common=(--repo "$DST_REPO" --title "${TITLE:-$TAG}" --notes "$BODY" --prerelease="$PRERELEASE")
+          if gh release view "$TAG" --repo "$DST_REPO" >/dev/null 2>&1; then
+            gh release edit "$TAG" "${common[@]}" --draft=false
+            if [ "${#files[@]}" -gt 0 ]; then
+              gh release upload "$TAG" "${files[@]}" --repo "$DST_REPO" --clobber
+            fi
+          else
+            gh release create "$TAG" "${files[@]}" "${common[@]}"
+          fi
