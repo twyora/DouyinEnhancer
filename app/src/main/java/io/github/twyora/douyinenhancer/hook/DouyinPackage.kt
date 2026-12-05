@@ -167,6 +167,10 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val sharePanelLine = SharePanelLineModule(hookInfo.sharePanelLine, classLoader)
     val sharePanelBtn = SharePanelBtnModule(hookInfo.sharePanelBtn, classLoader)
     val combineReviseStrategyFactory = CombineReviseStrategyFactoryModule(hookInfo.combineReviseStrategyFactory, classLoader)
+    val feedBellowDescTimeComponentRegister = FeedBellowDescTimeComponentRegisterModule(
+        hookInfo.feedBellowDescTimeComponentRegister,
+        classLoader
+    )
 
     class CommentImageStructModule internal constructor(
         private val configs: Configs.CommentImageStruct,
@@ -1168,6 +1172,20 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
             // const val ACTION_SIDE_REVISE = 10
             const val ACTION_REVISE_ITEM = 20
         }
+    }
+
+    class FeedBellowDescTimeComponentRegisterModule internal constructor(
+        private val configs: Configs.FeedBellowDescTimeComponentRegister,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun shouldBind() = Method(
+            configs.shouldBind.nameOrNull,
+            configs.shouldBind.parameters.valuesListOrNull
+        )
     }
 
     class DanmakuViewModule internal constructor(private val configs: Configs.DanmakuView, private val classLoader: ClassLoader) {
@@ -5748,6 +5766,50 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             populateFailedMsg.format(
                                 TAG,
                                 Configs.CombineReviseStrategyFactory.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                feedBellowDescTimeComponentRegister = feedBellowDescTimeComponentRegister {
+                    runCatching {
+                        val registerClassData = bridge.getClassData(
+                            "com.ss.android.ugc.aweme.flux.register.leftbottom.FeedBellowDescTimeComponentRegister"
+                        )
+                        val shouldBindMethodData = registerClassData?.let {
+                            bridge.findMethod {
+                                searchClasses = listOf(it)
+                                matcher {
+                                    returnType = "boolean"
+                                    paramCount = 1
+                                    params {
+                                        add("com.ss.android.ugc.aweme.kiwi.model.QModel")
+                                    }
+                                }
+                            }.singleOrNull()
+                        }
+
+                        requireAllNotNullThen(
+                            registerClassData,
+                            shouldBindMethodData
+                        ) { classData, shouldBindMethod ->
+                            class_ = class_ {
+                                name = classData.name
+                            }
+                            shouldBind = method {
+                                name = shouldBindMethod.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(shouldBindMethod.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.FeedBellowDescTimeComponentRegister.getDescriptor().name
                             ),
                             it
                         )

@@ -20,6 +20,7 @@ class SettingsContentFeedActions(
     val onDoubleTabOpenCommentChange: (Boolean) -> Unit,
     val onBypassListenAwemeChange: (Boolean) -> Unit,
     val onPreserveAwemeRevisionChange: (Boolean) -> Unit,
+    val onForceDescTimeVisibleChange: (Boolean) -> Unit,
     val onBlockAutoReplayChange: (Boolean) -> Unit,
     val onBlockResumePlaybackChange: (Boolean) -> Unit,
     val onKeepInheritedSpeedChange: (Boolean) -> Unit
