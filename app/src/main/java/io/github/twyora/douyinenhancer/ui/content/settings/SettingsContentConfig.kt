@@ -15,6 +15,7 @@ data class SettingsContentFeedConfig(
     val doubleTapOpenComment: Boolean,
     val bypassListenAweme: Boolean,
     val preserveAwemeRevision: Boolean,
+    val forceDescTimeVisible: Boolean,
     val blockAutoReplay: Boolean,
     val blockAutoResumePlayback: Boolean,
     val keepInheritedSpeed: Boolean

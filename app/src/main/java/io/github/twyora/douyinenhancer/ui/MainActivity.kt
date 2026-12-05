@@ -646,6 +646,9 @@ class MainActivity : ComponentActivity() {
                 onPreserveAwemeRevisionChange = {
                     vm.setPreserveAwemeRevision(it)
                 },
+                onForceDescTimeVisibleChange = {
+                    vm.setForceDescTimeVisible(it)
+                },
                 onBlockAutoReplayChange = {
                     vm.setBlockAutoReplay(it)
                 },
