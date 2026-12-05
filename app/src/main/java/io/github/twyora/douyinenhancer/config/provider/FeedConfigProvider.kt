@@ -13,6 +13,7 @@ class FeedConfigProvider(
     val preserveAwemeRevision = configItem(PRESERVE_AWEME_REVISION, false)
     val forceProgressSeekBarVisible = configItem(FEED_FORCE_PROGRESS_SEEK_BAR_VISIBLE, false)
     val forceDescTimeVisible = configItem(FEED_FORCE_DESC_TIME_VISIBLE, false)
+    val purifyShareLink = configItem(PURIFY_SHARE_LINK, false)
     val interceptDoubleTapDigg = configItem(FEED_DOUBLE_TAP_DIGG, false)
     val doubleTapOpenComment = configItem(FEED_DOUBLE_TAP_OPEN_COMMENT, false)
     val blockAutoReplay = configItem(FEED_BLOCK_AUTO_REPLAY, false)
@@ -24,6 +25,7 @@ class FeedConfigProvider(
         const val PRESERVE_AWEME_REVISION = "preserve_aweme_revision"
         const val FEED_FORCE_PROGRESS_SEEK_BAR_VISIBLE = "feed_force_progress_seek_bar_visible"
         const val FEED_FORCE_DESC_TIME_VISIBLE = "feed_force_desc_time_visible"
+        const val PURIFY_SHARE_LINK = "purify_share_link"
         const val FEED_DOUBLE_TAP_DIGG = "disable_feed_double_tap_digg"
         const val FEED_DOUBLE_TAP_OPEN_COMMENT = "feed_double_tap_open_comment"
         const val FEED_BLOCK_AUTO_REPLAY = "block_feed_auto_replay"

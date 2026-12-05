@@ -174,6 +174,14 @@ fun SettingsContentFeedSection(
         }
 
         SwitchPreferenceItem(
+            title = stringResource(R.string.pref_feed_purify_share_link_title),
+            summary = stringResource(R.string.pref_feed_purify_share_link_summary),
+            checked = feedState.purifyShareLink
+        ) {
+            feedActions.onPurifyShareLinkChange(it)
+        }
+
+        SwitchPreferenceItem(
             title = stringResource(R.string.pref_feed_block_auto_replay_title),
             summary = stringResource(R.string.pref_feed_block_auto_replay_summary),
             checked = feedState.blockAutoReplay
@@ -355,6 +363,7 @@ fun SettingsContentPreview() {
                 preserveAwemeRevision = false,
                 forceProgressSeekBarVisible = false,
                 forceDescTimeVisible = false,
+                purifyShareLink = false,
                 blockAutoReplay = false,
                 blockAutoResumePlayback = false,
                 keepInheritedSpeed = false
@@ -380,6 +389,7 @@ fun SettingsContentPreview() {
                 onPreserveAwemeRevisionChange = {},
                 onForceProgressSeekBarVisibleChange = {},
                 onForceDescTimeVisibleChange = {},
+                onPurifyShareLinkChange = {},
                 onBlockAutoReplayChange = {},
                 onBlockResumePlaybackChange = {},
                 onKeepInheritedSpeedChange = {}
