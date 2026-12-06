@@ -5,11 +5,16 @@ on:
   push:
     branches: [ "main" ]
     tags: [ "v*" ]
-    paths-ignore:
-      - ".github/**"
-      - "*.md"
-      - "docs/**"
-      - "LICENSE"
+    paths:
+      - "annotation/**"
+      - "app/**"
+      - "gradle/**"
+      - "processor/**"
+      - "build.gradle.kts"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+      - "gradlew"
+      - "gradlew.bat"
 
 permissions:
   contents: read
