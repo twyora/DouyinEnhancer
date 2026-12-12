@@ -107,6 +107,16 @@ android {
         }
     }
 
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
@@ -122,8 +132,10 @@ androidComponents {
         val flavorVN = android.productFlavors.findByName(variant.flavorName ?: "")?.versionName
         val vn: String = flavorVN ?: android.defaultConfig.versionName ?: ""
         val buildTypeSuffix = if (variant.buildType == "debug") "-debug" else ""
+
         variant.outputs.forEach { output ->
-            output.outputFileName.set("DouyinEnhancer_${vn}$buildTypeSuffix.apk")
+            val abi = output.filters.firstOrNull()?.identifier ?: "universal"
+            output.outputFileName.set("DouyinEnhancer-$vn-$abi$buildTypeSuffix.apk")
         }
     }
 }

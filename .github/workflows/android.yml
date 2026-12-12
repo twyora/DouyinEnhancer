@@ -47,15 +47,17 @@ jobs:
           echo ${{ secrets.SIGNING_KEY }} | base64 -d > keystore.jks
           if [[ ${{ github.ref }} == refs/tags/v* ]]; then
             bash ./gradlew :app:assembleAppRelease
-            echo "APK_FILE=$(find app/build/outputs/apk/App/release/ -name '*.apk' | head -n 1)" >> $GITHUB_ENV
             echo "ARTIFACT_NAME=DouyinEnhancer_App_Release" >> $GITHUB_ENV
             echo "Building Type: App Release Version" >> $GITHUB_STEP_SUMMARY
           else
             bash ./gradlew :app:assembleCIRelease
-            echo "APK_FILE=$(find app/build/outputs/apk/CI/release/ -name '*.apk' | head -n 1)" >> $GITHUB_ENV
             echo "ARTIFACT_NAME=DouyinEnhancer_CI_Release" >> $GITHUB_ENV
             echo "Building Type: CI Release Version" >> $GITHUB_STEP_SUMMARY
           fi
+
+          mkdir -p "$RUNNER_TEMP/apks"
+          find app/build/outputs/apk -name '*.apk' -type f -exec cp {} "$RUNNER_TEMP/apks/" \;
+          echo "APK_DIR=$RUNNER_TEMP/apks" >> $GITHUB_ENV
         env:
           KEYSTORE_PATH: "../keystore.jks"
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -66,7 +68,8 @@ jobs:
         uses: actions/upload-artifact@v7.0.1
         with:
           name: ${{ env.ARTIFACT_NAME }}
-          path: ${{ env.APK_FILE }}
+          path: ${{ env.APK_DIR }}
+          if-no-files-found: error
 
       - name: Package Mapping Files
         run: |
@@ -109,8 +112,44 @@ jobs:
       - name: Post Artifacts to Telegram
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         run: |
-          ESCAPED=`python3 -c 'import json,os,urllib.parse; msg = json.dumps(os.environ["COMMIT_MESSAGE"]); print(urllib.parse.quote(msg if len(msg) <= 1024 else json.dumps(os.environ["COMMIT_URL"])))'`
-          curl -v "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMediaGroup?chat_id=${TG_CHAT_ID}&media=%5b%7b%22type%22%3a%22document%22%2c+%22media%22%3a%22attach%3a%2f%2fci%22%2c%22caption%22%3a${ESCAPED}%7d%5d" -F ci="@${{ env.APK_FILE }}"
+          python3 - "$APK_DIR" <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+
+          apk_dir = sys.argv[1]
+          apks = sorted(
+              os.path.join(apk_dir, name)
+              for name in os.listdir(apk_dir)
+              if name.endswith(".apk")
+          )
+
+          caption = os.environ["COMMIT_MESSAGE"]
+          if len(caption) > 1024:
+              caption = os.environ["COMMIT_URL"]
+
+          media = []
+          for index, apk in enumerate(apks):
+              item = {"type": "document", "media": f"attach://apk{index}"}
+              if index == 0:
+                  item["caption"] = caption
+              media.append(item)
+
+          args = [
+              "curl",
+              "-v",
+              f"https://api.telegram.org/bot{os.environ['TG_BOT_TOKEN']}/sendMediaGroup",
+              "-F",
+              f"chat_id={os.environ['TG_CHAT_ID']}",
+              "-F",
+              "media=" + json.dumps(media, ensure_ascii=False),
+          ]
+          for index, apk in enumerate(apks):
+              args += ["-F", f"apk{index}=@{apk}"]
+
+          subprocess.run(args, check=True)
+          PY
         env:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
@@ -126,10 +165,13 @@ jobs:
 
       - name: Display APK Hashes
         run: |
-          apk=${{ env.APK_FILE }}
           echo "### APK Hashes" >> $GITHUB_STEP_SUMMARY
-          echo "| Hash Type | Hash Value |" >> $GITHUB_STEP_SUMMARY
-          echo "| --- | --- |" >> $GITHUB_STEP_SUMMARY
-          echo "| SHA256 | \`$(sha256sum $apk | awk '{ print $1 }')\` |" >> $GITHUB_STEP_SUMMARY
-          echo "| SHA1 | \`$(sha1sum $apk | awk '{ print $1 }')\` |" >> $GITHUB_STEP_SUMMARY
-          echo "| MD5 | \`$(md5sum $apk | awk '{ print $1 }')\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| APK | SHA256 | SHA1 | MD5 |" >> $GITHUB_STEP_SUMMARY
+          echo "| --- | --- | --- | --- |" >> $GITHUB_STEP_SUMMARY
+          for apk in "$APK_DIR"/*.apk; do
+            name=$(basename "$apk")
+            sha256=$(sha256sum "$apk" | awk '{ print $1 }')
+            sha1=$(sha1sum "$apk" | awk '{ print $1 }')
+            md5=$(md5sum "$apk" | awk '{ print $1 }')
+            echo "| \`$name\` | \`$sha256\` | \`$sha1\` | \`$md5\` |" >> $GITHUB_STEP_SUMMARY
+          done
