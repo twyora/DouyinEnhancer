@@ -9,3 +9,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      gradle-non-major:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
