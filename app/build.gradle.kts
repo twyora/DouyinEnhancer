@@ -1,6 +1,6 @@
 @file:Suppress("ktlint:standard:no-wildcard-imports")
 
-import com.google.protobuf.gradle.*
+import com.google.protobuf.gradle.id
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -93,7 +93,6 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            vcsInfo.include = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -101,9 +100,12 @@ android {
         }
     }
 
-    packaging {
-        jniLibs {
-            keepDebugSymbols += "**/libdexkit.so"
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            isUniversalApk = true
         }
     }
 
@@ -122,8 +124,10 @@ androidComponents {
         val flavorVN = android.productFlavors.findByName(variant.flavorName ?: "")?.versionName
         val vn: String = flavorVN ?: android.defaultConfig.versionName ?: ""
         val buildTypeSuffix = if (variant.buildType == "debug") "-debug" else ""
+
         variant.outputs.forEach { output ->
-            output.outputFileName.set("DouyinEnhancer_${vn}$buildTypeSuffix.apk")
+            val abi = output.filters.firstOrNull()?.identifier ?: "universal"
+            output.outputFileName.set("DouyinEnhancer-$vn-$abi$buildTypeSuffix.apk")
         }
     }
 }

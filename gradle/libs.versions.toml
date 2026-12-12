@@ -11,6 +11,7 @@ dexkit = "2.3.0"
 espressoCore = "3.7.0"
 fastkv = "3.0.1"
 gifkt = "0.3.3"
+gradle-versions = "0.67.0"
 java-json-canonicalization = "1.1"
 jetbrainsKotlinJvm = "2.4.21"
 jgit = "7.8.0.202609011348-r"
@@ -78,6 +79,7 @@ yukihook-runtime-libxposed = { module = "com.highcapable.yukihookapi:yukihook-ru
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "jetbrainsKotlinJvm" }
+gradle-versions = { id = "io.github.ben-manes.versions", version.ref = "gradle-versions" }
 jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "jetbrainsKotlinJvm" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "jetbrainsKotlinJvm" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
