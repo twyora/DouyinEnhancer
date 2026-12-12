@@ -1,6 +1,6 @@
 [versions]
 activity-compose = "1.13.0"
-agp = "9.4.0"
+agp = "9.5.3"
 appcompat = "1.8.0"
 auto-service-annotations = "1.1.1"
 auto-service-ksp = "1.2.0"
