@@ -1,6 +1,6 @@
 @file:Suppress("ktlint:standard:no-wildcard-imports")
 
-import com.google.protobuf.gradle.*
+import com.google.protobuf.gradle.id
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -93,20 +93,12 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            vcsInfo.include = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
     }
-
-    packaging {
-        jniLibs {
-            keepDebugSymbols += "**/libdexkit.so"
-        }
-    }
-
 
     splits {
         abi {
