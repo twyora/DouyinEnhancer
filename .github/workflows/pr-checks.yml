@@ -1,0 +1,70 @@
+name: Pull Request Checks
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    types: [ opened, reopened, synchronize ]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Run checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Detect Build-Related Changes
+        id: changes
+        uses: dorny/paths-filter@v4.0.3
+        with:
+          filters: |
+            android:
+              - "annotation/**"
+              - "app/**"
+              - "gradle/**"
+              - "processor/**"
+              - "build.gradle.kts"
+              - "gradle.properties"
+              - "settings.gradle.kts"
+              - "gradlew"
+              - "gradlew.bat"
+
+      - name: Setup Java JDK
+        if: ${{ steps.changes.outputs.android == 'true' }}
+        uses: actions/setup-java@v5.2.0
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Setup Buf
+        if: ${{ steps.changes.outputs.android == 'true' }}
+        uses: bufbuild/buf-setup-action@v1.50.0
+        with:
+          version: "1.44.0"
+
+      - name: Setup Gradle
+        if: ${{ steps.changes.outputs.android == 'true' }}
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Check Code Format
+        if: ${{ steps.changes.outputs.android == 'true' }}
+        run: bash ./gradlew spotlessCheck
+
+      - name: Check AAR Metadata
+        if: ${{ steps.changes.outputs.android == 'true' }}
+        run: bash ./gradlew :app:checkCIReleaseAarMetadata
+
+      - name: Compile CI Release Sources
+        if: ${{ steps.changes.outputs.android == 'true' }}
+        run: bash ./gradlew :app:compileCIReleaseSources
