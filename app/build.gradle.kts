@@ -16,6 +16,7 @@ android {
     namespace = gropify.project.namespace
     compileSdk {
         version = release(gropify.project.compileSdk) {
+            minorApiLevel = gropify.project.compileSdkMinor
         }
     }
 
