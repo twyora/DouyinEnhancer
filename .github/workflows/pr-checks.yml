@@ -1,14 +1,20 @@
-name: Spotless Format Check
+name: Pull Request Checks
 
 on:
   pull_request:
     branches: [ "main" ]
+    types: [ opened, reopened, synchronize ]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  spotless:
+  checks:
+    name: Run checks
     runs-on: ubuntu-latest
 
     steps:
@@ -31,5 +37,11 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Run Spotless Check
+      - name: Check Code Format
         run: bash ./gradlew spotlessCheck
+
+      - name: Check AAR Metadata
+        run: bash ./gradlew :app:checkCIReleaseAarMetadata
+
+      - name: Compile CI Release Sources
+        run: bash ./gradlew :app:compileCIReleaseSources
