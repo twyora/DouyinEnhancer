@@ -1,36 +1,77 @@
 package io.github.twyora.douyinenhancer.utils
 
-import com.highcapable.yukihookapi.hook.log.YLog
 import java.io.InputStream
+import java.io.StringReader
 import java.security.KeyFactory
 import java.security.MessageDigest
 import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
+import org.apache.commons.io.input.ReaderInputStream
 
 object Crypto {
-    fun String.md5Hex(): String {
-        val digest = MessageDigest.getInstance("MD5")
-        return digest.digest(this.toByteArray(Charsets.UTF_8)).joinToString("") {
-            "%02x".format(it)
+    private fun ByteArray.hex(): String = this.joinToString("") {
+        "%02x".format(it.toInt() and 0xff)
+    }
+
+    private fun InputStream.forEachChunk(bufferSize: Int = DEFAULT_BUFFER_SIZE, block: (ByteArray, Int) -> Unit) {
+        val buf = ByteArray(bufferSize)
+        var len = -1
+        while (
+            this.read(buf).also {
+                len = it
+            } != -1
+        ) {
+            block(buf, len)
         }
     }
 
-    fun InputStream.sha256Hex(): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        this.use { input ->
-            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-            var read = input.read(buffer)
-            while (read != -1) {
-                digest.update(buffer, 0, read)
-                read = input.read(buffer)
-            }
-        }
-        return digest.digest().joinToString("") {
-            "%02x".format(it)
+    private fun InputStream.forEachChunk(bufferSize: Int = DEFAULT_BUFFER_SIZE, block: (ByteArray) -> Unit) {
+        this.forEachChunk(bufferSize) { buf, len ->
+            block(buf.copyOfRange(0, len))
         }
     }
 
-    fun verifySha256RsaSignature(dataStream: InputStream, signatureBytes: ByteArray, publicKeyBytes: ByteArray): Boolean = runCatching {
+    private fun InputStream.digest(algorithm: String): ByteArray {
+        val md = MessageDigest.getInstance(algorithm)
+
+        this.forEachChunk { buf, len ->
+            md.update(buf, 0, len)
+        }
+
+        return md.digest()
+    }
+
+    fun InputStream.md5(): ByteArray = this.digest("MD5")
+
+    fun InputStream.md5Hex(): String = this.md5().hex()
+
+    fun String.md5(): ByteArray {
+        ReaderInputStream.builder().apply {
+            reader = StringReader(this@md5)
+            charset = Charsets.UTF_8
+        }.get().use {
+            return it.md5()
+        }
+    }
+
+    fun String.md5Hex(): String = this.md5().hex()
+
+    fun InputStream.sha256(): ByteArray = this.digest("SHA-256")
+
+    fun InputStream.sha256Hex(): String = this.sha256().hex()
+
+    fun String.sha256(): ByteArray {
+        ReaderInputStream.builder().apply {
+            reader = StringReader(this@sha256)
+            charset = Charsets.UTF_8
+        }.get().use {
+            return it.sha256()
+        }
+    }
+
+    fun String.sha256Hex(): String = this.sha256().hex()
+
+    fun InputStream.verifySha256RsaSignature(signatureBytes: ByteArray, publicKeyBytes: ByteArray): Result<Boolean> = runCatching {
         val publicKey = KeyFactory.getInstance("RSA").generatePublic(
             X509EncodedKeySpec(publicKeyBytes)
         )
@@ -38,18 +79,10 @@ object Crypto {
         val sig = Signature.getInstance("SHA256withRSA")
         sig.initVerify(publicKey)
 
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-        var read = 0
-        while (
-            dataStream.read(buffer).also {
-                read = it
-            } != -1
-        ) {
-            sig.update(buffer, 0, read)
+        this.forEachChunk { buf, len ->
+            sig.update(buf, 0, len)
         }
 
         sig.verify(signatureBytes)
-    }.onFailure {
-        YLog.error("failed to verify SHA256-RSA signature", it)
-    }.getOrDefault(false)
+    }
 }

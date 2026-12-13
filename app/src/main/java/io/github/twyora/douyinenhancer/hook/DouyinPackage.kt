@@ -1578,13 +1578,16 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                     presetJson.toString()
                 ).encodedString.toByteArray(Charsets.UTF_8)
 
-                val signatureVerified = declaredSignature.isNotBlank() && ByteArrayInputStream(canonicalPresetBytes).use { stream ->
-                    verifySha256RsaSignature(
-                        stream,
-                        Base64.decode(declaredSignature),
-                        Base64.decode(SignatureKeys.HOOK_INFO_PRESET_PUBLIC_KEY_B64)
-                    )
-                }
+                val signatureVerified =
+                    declaredSignature.isNotBlank() &&
+                        ByteArrayInputStream(canonicalPresetBytes).use { stream ->
+                            stream.verifySha256RsaSignature(
+                                Base64.decode(declaredSignature),
+                                Base64.decode(SignatureKeys.HOOK_INFO_PRESET_PUBLIC_KEY_B64)
+                            ).onFailure {
+                                YLog.error("$TAG: failed to verify hook info signature", it)
+                            }.getOrDefault(false)
+                        }
 
                 val trusted = ConfigManager.module.hookInfoSource.value.let { hookInfoSource ->
                     (hookInfoSource == ModuleConfigProvider.HOOK_INFO_SOURCE_TRUSTED_OVERLAY) ||

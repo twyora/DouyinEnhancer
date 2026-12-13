@@ -117,7 +117,12 @@ class LegacyConfigDeprecationDialog(context: Context) : AlertDialog.Builder(Cont
                                         put(
                                             JSONObject().apply {
                                                 put("name", storage.name)
-                                                put("hash", storageBytes.inputStream().sha256Hex())
+                                                put(
+                                                    "hash",
+                                                    storageBytes.inputStream().use {
+                                                        it.sha256Hex()
+                                                    }
+                                                )
                                             }
                                         )
                                     }
