@@ -28,11 +28,11 @@ import io.github.twyora.douyinenhancer.config.provider.ModuleConfigProvider
 import io.github.twyora.douyinenhancer.constant.HookInfoFiles
 import io.github.twyora.douyinenhancer.constant.IKVStorages
 import io.github.twyora.douyinenhancer.constant.SignatureKeys
+import io.github.twyora.douyinenhancer.utils.Android.toast
+import io.github.twyora.douyinenhancer.utils.Crypto.sha256Hex
+import io.github.twyora.douyinenhancer.utils.Crypto.verifySha256RsaSignature
 import io.github.twyora.douyinenhancer.utils.Reflect.Field
 import io.github.twyora.douyinenhancer.utils.Reflect.setFieldQuietly
-import io.github.twyora.douyinenhancer.utils.android.toast
-import io.github.twyora.douyinenhancer.utils.crypto.sha256Hex
-import io.github.twyora.douyinenhancer.utils.crypto.verifySha256RsaSignature
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.net.URL
@@ -252,7 +252,12 @@ class SettingsDialog(context: Context) :
                                             manifestFiles.put(
                                                 JSONObject().apply {
                                                     put("name", storage.name)
-                                                    put("hash", bytes.inputStream().sha256Hex())
+                                                    put(
+                                                        "hash",
+                                                        bytes.inputStream().use {
+                                                            it.sha256Hex()
+                                                        }
+                                                    )
                                                 }
                                             )
                                         }
@@ -338,7 +343,9 @@ class SettingsDialog(context: Context) :
                                         if (!raw.exists()) {
                                             throw IOException("missing imported file: $name")
                                         }
-                                        val actualHash = raw.inputStream().sha256Hex()
+                                        val actualHash = raw.inputStream().use {
+                                            it.sha256Hex()
+                                        }
                                         if (actualHash != expHash) {
                                             throw IOException("hash mismatch: $name")
                                         }
@@ -398,11 +405,12 @@ class SettingsDialog(context: Context) :
 
                         if (expectedSignature.isBlank() ||
                             ByteArrayInputStream(canonicalHookInfoPresetBytes).use { stream ->
-                                !verifySha256RsaSignature(
-                                    stream,
+                                !stream.verifySha256RsaSignature(
                                     Base64.decode(expectedSignature),
                                     Base64.decode(SignatureKeys.HOOK_INFO_PRESET_PUBLIC_KEY_B64)
-                                )
+                                ).onFailure {
+                                    YLog.error("$TAG: failed to verify hook info signature", it)
+                                }.getOrDefault(false)
                             }
                         ) {
                             context.toast(ModuleApp.instance.resources.getString(R.string.untrusted_obfuscation_map))

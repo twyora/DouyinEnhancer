@@ -18,8 +18,8 @@ import io.github.twyora.douyinenhancer.R
 import io.github.twyora.douyinenhancer.config.kvstorage.FastKVStorage
 import io.github.twyora.douyinenhancer.config.kvstorage.encodeToKVBytes
 import io.github.twyora.douyinenhancer.constant.IKVStorages
-import io.github.twyora.douyinenhancer.utils.android.toast
-import io.github.twyora.douyinenhancer.utils.crypto.sha256Hex
+import io.github.twyora.douyinenhancer.utils.Android.toast
+import io.github.twyora.douyinenhancer.utils.Crypto.sha256Hex
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -117,7 +117,12 @@ class LegacyConfigDeprecationDialog(context: Context) : AlertDialog.Builder(Cont
                                         put(
                                             JSONObject().apply {
                                                 put("name", storage.name)
-                                                put("hash", storageBytes.inputStream().sha256Hex())
+                                                put(
+                                                    "hash",
+                                                    storageBytes.inputStream().use {
+                                                        it.sha256Hex()
+                                                    }
+                                                )
                                             }
                                         )
                                     }

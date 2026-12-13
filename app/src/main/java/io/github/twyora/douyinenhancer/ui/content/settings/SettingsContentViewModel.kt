@@ -15,8 +15,8 @@ import io.github.twyora.douyinenhancer.config.provider.ModuleConfigProvider
 import io.github.twyora.douyinenhancer.constant.HookInfoFiles
 import io.github.twyora.douyinenhancer.constant.SignatureKeys
 import io.github.twyora.douyinenhancer.ui.event.SnackEvent
-import io.github.twyora.douyinenhancer.utils.crypto.sha256Hex
-import io.github.twyora.douyinenhancer.utils.crypto.verifySha256RsaSignature
+import io.github.twyora.douyinenhancer.utils.Crypto.sha256Hex
+import io.github.twyora.douyinenhancer.utils.Crypto.verifySha256RsaSignature
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
@@ -207,7 +207,12 @@ class SettingsContentViewModel : ViewModel() {
                 manifestFiles.put(
                     JSONObject().apply {
                         put("name", storage.name)
-                        put("hash", storageBytes.inputStream().sha256Hex())
+                        put(
+                            "hash",
+                            storageBytes.inputStream().use {
+                                it.sha256Hex()
+                            }
+                        )
                     }
                 )
             }
@@ -273,7 +278,9 @@ class SettingsContentViewModel : ViewModel() {
             val file = requireNotNull(inputFilesByName[name]) {
                 "missing imported file: $name"
             }
-            val actualHash = file.readBytes().inputStream().sha256Hex()
+            val actualHash = file.readBytes().inputStream().use {
+                it.sha256Hex()
+            }
             require(actualHash == expectedHash) {
                 "hash mismatch: $name"
             }
@@ -302,14 +309,22 @@ class SettingsContentViewModel : ViewModel() {
         val canonicalHookInfoPresetBytes = JsonCanonicalizer(
             customHookInfoJson.toString()
         ).encodedString.toByteArray(Charsets.UTF_8)
-        val signatureVerified = declaredSignature.isNotBlank() &&
-            ByteArrayInputStream(canonicalHookInfoPresetBytes).use { stream ->
-                verifySha256RsaSignature(
-                    stream,
-                    Base64.decode(declaredSignature),
-                    Base64.decode(SignatureKeys.HOOK_INFO_PRESET_PUBLIC_KEY_B64)
-                )
-            }
+        val signatureVerified =
+            declaredSignature.isNotBlank() &&
+                ByteArrayInputStream(canonicalHookInfoPresetBytes).use { stream ->
+                    stream.verifySha256RsaSignature(
+                        Base64.decode(declaredSignature),
+                        Base64.decode(SignatureKeys.HOOK_INFO_PRESET_PUBLIC_KEY_B64)
+                    )
+                }.getOrElse { e ->
+                    sendSnack(
+                        SnackEvent(
+                            R.string.import_failed,
+                            listOf("${e::class.simpleName}: ${e.message ?: e.toString()}")
+                        )
+                    )
+                    false
+                }
 
         val strategy = customHookInfoJson.optString("strategy", "overlay")
         require(strategy == "overlay" || strategy == "replace") {

@@ -7,13 +7,13 @@ import com.highcapable.yukihookapi.hook.log.YLog
 import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.hook.DouyinBaseHooker
 import io.github.twyora.douyinenhancer.hook.HookOnMainProcess
+import io.github.twyora.douyinenhancer.utils.MimeTypeDetector
 import io.github.twyora.douyinenhancer.utils.Reflect.getField
 import io.github.twyora.douyinenhancer.utils.Reflect.invokeMethod
 import io.github.twyora.douyinenhancer.utils.Reflect.invokeMethodOrNull
 import io.github.twyora.douyinenhancer.utils.Reflect.invokeStaticMethod
 import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 import io.github.twyora.douyinenhancer.utils.Reflect.setField
-import io.github.twyora.douyinenhancer.utils.file.MimeTypeDetector
 import java.io.File
 import java.io.FileInputStream
 import org.apache.commons.collections4.queue.CircularFifoQueue

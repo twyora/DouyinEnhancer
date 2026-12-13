@@ -93,7 +93,7 @@ import io.github.twyora.douyinenhancer.ui.content.settings.visiblity.playback.co
 import io.github.twyora.douyinenhancer.ui.content.settings.visiblity.playback.components.PlaybackComponentVisibilityViewModel
 import io.github.twyora.douyinenhancer.ui.event.SnackEvent
 import io.github.twyora.douyinenhancer.ui.navigation.AppRoutes
-import io.github.twyora.douyinenhancer.utils.android.openUrl
+import io.github.twyora.douyinenhancer.utils.Android.openUrl
 import java.io.File
 import java.nio.file.Files
 import java.text.SimpleDateFormat

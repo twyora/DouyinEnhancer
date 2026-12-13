@@ -1,4 +1,4 @@
-package io.github.twyora.douyinenhancer.utils.file
+package io.github.twyora.douyinenhancer.utils
 
 import java.io.File
 import kotlin.concurrent.Volatile
