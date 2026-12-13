@@ -9,7 +9,7 @@ import io.github.twyora.douyinenhancer.BuildConfig
 import io.github.twyora.douyinenhancer.bridge.ModuleApp
 import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.config.kvstorage.RemoteKVStorage
-import io.github.twyora.douyinenhancer.utils.file.MimeTypeDetector
+import io.github.twyora.douyinenhancer.utils.MimeTypeDetector
 
 @YukiHookLibXposedEntry(
     targetApiVersion = 102,

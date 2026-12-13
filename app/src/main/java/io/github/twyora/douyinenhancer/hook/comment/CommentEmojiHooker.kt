@@ -12,7 +12,9 @@ import com.shakster.gifkt.GifEncoder
 import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.hook.DouyinBaseHooker
 import io.github.twyora.douyinenhancer.hook.HookOnMainProcess
+import io.github.twyora.douyinenhancer.utils.Crypto.md5Hex
 import io.github.twyora.douyinenhancer.utils.HookTransaction
+import io.github.twyora.douyinenhancer.utils.MimeTypeDetector
 import io.github.twyora.douyinenhancer.utils.Reflect.getField
 import io.github.twyora.douyinenhancer.utils.Reflect.getStaticField
 import io.github.twyora.douyinenhancer.utils.Reflect.invokeMethod
@@ -21,8 +23,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.invokeMethodOnlyQuietly
 import io.github.twyora.douyinenhancer.utils.Reflect.invokeStaticMethod
 import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 import io.github.twyora.douyinenhancer.utils.Reflect.setField
-import io.github.twyora.douyinenhancer.utils.crypto.md5Hex
-import io.github.twyora.douyinenhancer.utils.file.MimeTypeDetector
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.io.buffered

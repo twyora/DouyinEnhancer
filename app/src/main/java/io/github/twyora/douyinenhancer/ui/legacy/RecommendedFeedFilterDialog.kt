@@ -15,7 +15,7 @@ import io.github.twyora.douyinenhancer.bridge.ModuleApp
 import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.databinding.ItemInputWithDeleteBinding
 import io.github.twyora.douyinenhancer.databinding.RecommendedFeedFilterDialogBinding
-import io.github.twyora.douyinenhancer.utils.android.toast
+import io.github.twyora.douyinenhancer.utils.Android.toast
 
 @Deprecated(
     "V1 config dialogs are no longer maintained in the host;" +
