@@ -10,13 +10,11 @@ import io.github.twyora.douyinenhancer.hook.HookOnMainProcess
 import io.github.twyora.douyinenhancer.utils.MimeTypeDetector
 import io.github.twyora.douyinenhancer.utils.Reflect.getField
 import io.github.twyora.douyinenhancer.utils.Reflect.invokeMethod
-import io.github.twyora.douyinenhancer.utils.Reflect.invokeMethodOrNull
 import io.github.twyora.douyinenhancer.utils.Reflect.invokeStaticMethod
 import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 import io.github.twyora.douyinenhancer.utils.Reflect.setField
 import java.io.File
 import java.io.FileInputStream
-import org.apache.commons.collections4.queue.CircularFifoQueue
 
 @HookOnMainProcess
 object FeedMultiImageHooker : DouyinBaseHooker() {
@@ -24,8 +22,6 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
 
     private val verbose
         get() = !ConfigManager.module.verboseDisabled.value
-
-    private val seenAwemeIds = CircularFifoQueue<String>(5)
 
     override fun onHook() {
         if (!ConfigManager.save.feedMultiImageRemoveWatermark.value) {
@@ -80,16 +76,6 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
                 return@intercept proceed()
             }
 
-            // skip if this post was already processed
-            aweme.invokeMethodOrNull<String>(
-                douyin.aweme.getAid()
-            )?.let {
-                if (seenAwemeIds.contains(it)) {
-                    return@intercept proceed()
-                }
-                seenAwemeIds.add(it)
-            }
-
             val awemeImages = aweme.getField<List<*>>(
                 douyin.aweme.images
             ).takeIf {
@@ -109,11 +95,16 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
                     douyin.imageUrlStruct.urlList
                 ).takeIf {
                     !it.isNullOrEmpty()
-                }?.let {
-                    imageStruct.setField(
-                        douyin.imageUrlStruct.downloadUrlList,
-                        it
+                }?.let { urlList ->
+                    val currentDownloadUrls = imageStruct.getField<List<*>>(
+                        douyin.imageUrlStruct.downloadUrlList
                     )
+                    if (currentDownloadUrls != urlList) {
+                        imageStruct.setField(
+                            douyin.imageUrlStruct.downloadUrlList,
+                            urlList
+                        )
+                    }
                 } ?: run {
                     YLog.warn("$TAG: image has no play URL")
                 }
@@ -125,13 +116,19 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
                     video.invokeMethod(
                         douyin.video.getPlayAddr()
                     )?.let { playAddr ->
-                        video.setField(
-                            douyin.video.downloadAddr,
-                            playAddr
+                        val currentDownloadAddr = video.getField<Any>(
+                            douyin.video.downloadAddr
                         )
-                        if (verbose) {
-                            YLog.debug("$TAG: play URL used as video download address")
+                        if (currentDownloadAddr != playAddr) {
+                            video.setField(
+                                douyin.video.downloadAddr,
+                                playAddr
+                            )
+                            if (verbose) {
+                                YLog.debug("$TAG: play URL used as video download address")
+                            }
                         }
+                        playAddr
                     }?.also {
                         video.setField(
                             douyin.video.hasWaterMark,
@@ -308,12 +305,17 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
         }.resolveMethod(
             douyin.storyServiceImpl.convertSingleLivePhotoToMp4UseMusicUrl()
         ).intercept {
-            @Suppress("UNCHECKED_CAST")
-            val imagePathList = args[2] as? List<List<String?>> ?: run {
+            val imagePathList = args[2] as? List<*> ?: run {
                 YLog.error("$TAG: image path list is null")
                 return@intercept proceed()
             }
-            val vvicImagePathList = imagePathList.flatten().filterNotNull().filter {
+            val vvicImagePathList = imagePathList.flatMap { element ->
+                when (element) {
+                    is String -> listOf(element)
+                    is Iterable<*> -> element.filterIsInstance<String>()
+                    else -> emptyList()
+                }
+            }.filter {
                 it.isNotBlank() && File(it).exists() &&
                     MimeTypeDetector.default.detect(it).getOrThrow().mimeType == "image/vvic"
             }

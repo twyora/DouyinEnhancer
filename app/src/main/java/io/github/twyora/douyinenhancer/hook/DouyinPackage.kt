@@ -5,6 +5,7 @@
 package io.github.twyora.douyinenhancer.hook
 
 import android.content.Context
+import android.content.pm.PackageInfo
 import android.os.Build
 import com.google.protobuf.Descriptors
 import com.google.protobuf.Message
@@ -1492,6 +1493,17 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
             instance = DouyinPackage(classLoader, context)
         }
 
+        private fun resolveLastUpdateTime(context: Context, hostAppPackageInfo: PackageInfo): Long = maxOf(
+            hostAppPackageInfo.lastUpdateTime,
+            BuildConfig.BUILD_TIMESTAMP,
+            runCatching {
+                context.packageManager.getPackageInfo(
+                    AppProperties.PROJECT_NAMESPACE,
+                    0
+                ).lastUpdateTime
+            }.getOrDefault(hostAppPackageInfo.lastUpdateTime)
+        )
+
         private fun readHookInfo(context: Context): Configs.HookInfo {
             val hostAppPackageInfo = context.packageManager.getPackageInfo(
                 context.packageName,
@@ -1504,15 +1516,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                 hostAppPackageInfo.versionCode
             }
 
-            val lastUpdateTime = maxOf(
-                hostAppPackageInfo.lastUpdateTime,
-                runCatching {
-                    context.packageManager.getPackageInfo(
-                        AppProperties.PROJECT_NAMESPACE,
-                        0
-                    ).lastUpdateTime
-                }.getOrDefault(hostAppPackageInfo.lastUpdateTime)
-            )
+            val lastUpdateTime = resolveLastUpdateTime(context, hostAppPackageInfo)
 
             val cachedHookInfoFile = File(context.cacheDir, HookInfoFiles.HOOK_INFO_FILE_NAME)
             val cachedHookInfoBuilder = runCatching {
@@ -1718,16 +1722,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                 0
             )
 
-            lastUpdateTime = maxOf(
-                hostAppPackageInfo.lastUpdateTime,
-                runCatching {
-                    context.packageManager
-                        .getPackageInfo(
-                            AppProperties.PROJECT_NAMESPACE,
-                            0
-                        ).lastUpdateTime
-                }.getOrDefault(hostAppPackageInfo.lastUpdateTime)
-            )
+            lastUpdateTime = resolveLastUpdateTime(context, hostAppPackageInfo)
             moduleVersionCode = BuildConfig.VERSION_CODE
             moduleVersionName = BuildConfig.VERSION_NAME
             hostVersionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -3332,7 +3327,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                         add {
                                             usingStrings {
                                                 add("_with_watermark.mp4")
-                                                add("composeWaterMark")
+                                                add("DownloadLiveExecutor")
                                             }
                                         }
                                     }
@@ -3340,27 +3335,45 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             }.singleOrNull()
                         }
 
-                        requireAllNotNullThen(
-                            abTestServiceImplClassData,
-                            enableSaveImageToVideoLocalWaterMaskMethodData,
-                            enableVeAddLiveVideoWaterMarkMethodData
-                        ) { classData, enableSaveImageToVideoLocalWaterMaskMethod, enableVeAddLiveVideoWaterMarkMethod ->
+                        requireNotNullThen(
+                            abTestServiceImplClassData
+                        ) { classData ->
                             class_ = class_ {
                                 name = classData.name
                             }
-                            enableSaveImageToVideoLocalWaterMask = method {
-                                name = enableSaveImageToVideoLocalWaterMaskMethod.name
-                                parameters = MethodKt.parameters {
-                                    values.clear()
-                                    values.addAll(enableSaveImageToVideoLocalWaterMaskMethod.paramTypeNames)
+
+                            if (enableSaveImageToVideoLocalWaterMaskMethodData != null) {
+                                enableSaveImageToVideoLocalWaterMask = method {
+                                    name = enableSaveImageToVideoLocalWaterMaskMethodData.name
+                                    parameters = MethodKt.parameters {
+                                        values.clear()
+                                        values.addAll(enableSaveImageToVideoLocalWaterMaskMethodData.paramTypeNames)
+                                    }
                                 }
+                            } else {
+                                YLog.error(
+                                    populateFailedMsg.format(
+                                        TAG,
+                                        "${Configs.ABTestServiceImpl.getDescriptor().name}.enableSaveImageToVideoLocalWaterMask"
+                                    )
+                                )
                             }
-                            enableVeAddLiveVideoWaterMark = method {
-                                name = enableVeAddLiveVideoWaterMarkMethod.name
-                                parameters = MethodKt.parameters {
-                                    values.clear()
-                                    values.addAll(enableVeAddLiveVideoWaterMarkMethod.paramTypeNames)
+
+                            if (enableVeAddLiveVideoWaterMarkMethodData != null) {
+                                enableVeAddLiveVideoWaterMark = method {
+                                    name = enableVeAddLiveVideoWaterMarkMethodData.name
+                                    parameters = MethodKt.parameters {
+                                        values.clear()
+                                        values.addAll(enableVeAddLiveVideoWaterMarkMethodData.paramTypeNames)
+                                    }
                                 }
+                            } else {
+                                YLog.error(
+                                    populateFailedMsg.format(
+                                        TAG,
+                                        "${Configs.ABTestServiceImpl.getDescriptor().name}.enableVeAddLiveVideoWaterMark"
+                                    )
+                                )
                             }
                         }
                     }.onFailure {
@@ -4572,19 +4585,17 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                 matcher {
                                     modifiers = Modifier.PUBLIC or Modifier.FINAL
                                     returnType = "void"
-                                    params {
-                                        add("android.app.Activity")
-                                        add("androidx.lifecycle.LifecycleOwner")
-                                        add("java.util.List")
-                                        add("com.ss.android.ugc.aweme.music.model.Music")
-                                        add("boolean")
-                                        add("boolean")
-                                        add("java.lang.String")
-                                        add("java.lang.Integer")
-                                        add("kotlin.jvm.functions.Function1")
-                                    }
                                 }
-                            }.singleOrNull()
+                            }.singleOrNull { method ->
+                                val params = method.paramTypeNames
+                                params.size >= 9 &&
+                                    params[0] == "android.app.Activity" &&
+                                    params[1] == "androidx.lifecycle.LifecycleOwner" &&
+                                    params[2] == "java.util.List" &&
+                                    params[3] == "com.ss.android.ugc.aweme.music.model.Music" &&
+                                    "java.lang.Integer" in params &&
+                                    params.last() == "kotlin.jvm.functions.Function1"
+                            }
                         }
                         val convertImgToMp4MethodData = storyServiceImplClassData?.let {
                             bridge.findMethod {
@@ -4592,36 +4603,58 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                 matcher {
                                     modifiers = Modifier.PUBLIC or Modifier.FINAL
                                     returnType = "void"
-                                    paramCount = 8
                                     usingStrings {
                                         add("asve")
                                     }
                                 }
-                            }.singleOrNull()
+                            }.singleOrNull { method ->
+                                val params = method.paramTypeNames
+                                params.size >= 8 &&
+                                    params[0] == "android.content.Context" &&
+                                    params[1] == "androidx.lifecycle.LifecycleOwner" &&
+                                    params[2] == "java.lang.String"
+                            }
                         }
 
-                        requireAllNotNullThen(
-                            storyServiceImplClassData,
-                            singleLivePhotoToMp4MethodData,
-                            convertImgToMp4MethodData
-                        ) { classData, singleLivePhotoToMp4Method, convertImgToMp4Method ->
+                        requireNotNullThen(
+                            storyServiceImplClassData
+                        ) { classData ->
                             class_ = class_ {
                                 name = classData.name
                             }
-                            convertSingleLivePhotoToMp4UseMusicUrl = method {
-                                name = singleLivePhotoToMp4Method.name
-                                parameters = MethodKt.parameters {
-                                    values.clear()
-                                    values.addAll(singleLivePhotoToMp4Method.paramTypeNames)
+
+                            if (singleLivePhotoToMp4MethodData != null) {
+                                convertSingleLivePhotoToMp4UseMusicUrl = method {
+                                    name = singleLivePhotoToMp4MethodData.name
+                                    parameters = MethodKt.parameters {
+                                        values.clear()
+                                        values.addAll(singleLivePhotoToMp4MethodData.paramTypeNames)
+                                    }
                                 }
+                            } else {
+                                YLog.error(
+                                    populateFailedMsg.format(
+                                        TAG,
+                                        "${Configs.StoryServiceImpl.getDescriptor().name}.convertSingleLivePhotoToMp4UseMusicUrl"
+                                    )
+                                )
                             }
 
-                            convertImgToMp4 = method {
-                                name = convertImgToMp4Method.name
-                                parameters = MethodKt.parameters {
-                                    values.clear()
-                                    values.addAll(convertImgToMp4Method.paramTypeNames)
+                            if (convertImgToMp4MethodData != null) {
+                                convertImgToMp4 = method {
+                                    name = convertImgToMp4MethodData.name
+                                    parameters = MethodKt.parameters {
+                                        values.clear()
+                                        values.addAll(convertImgToMp4MethodData.paramTypeNames)
+                                    }
                                 }
+                            } else {
+                                YLog.error(
+                                    populateFailedMsg.format(
+                                        TAG,
+                                        "${Configs.StoryServiceImpl.getDescriptor().name}.convertImgToMp4"
+                                    )
+                                )
                             }
                         }
                     }.onFailure {
