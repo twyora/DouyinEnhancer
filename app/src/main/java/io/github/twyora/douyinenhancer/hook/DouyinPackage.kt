@@ -3335,45 +3335,29 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             }.singleOrNull()
                         }
 
-                        requireNotNullThen(
-                            abTestServiceImplClassData
-                        ) { classData ->
+                        requireAllNotNullThen(
+                            abTestServiceImplClassData,
+                            enableSaveImageToVideoLocalWaterMaskMethodData,
+                            enableVeAddLiveVideoWaterMarkMethodData
+                        ) { classData, enableSaveImageToVideoLocalWaterMaskMethod, enableVeAddLiveVideoWaterMarkMethod ->
                             class_ = class_ {
                                 name = classData.name
                             }
 
-                            if (enableSaveImageToVideoLocalWaterMaskMethodData != null) {
-                                enableSaveImageToVideoLocalWaterMask = method {
-                                    name = enableSaveImageToVideoLocalWaterMaskMethodData.name
-                                    parameters = MethodKt.parameters {
-                                        values.clear()
-                                        values.addAll(enableSaveImageToVideoLocalWaterMaskMethodData.paramTypeNames)
-                                    }
+                            enableSaveImageToVideoLocalWaterMask = method {
+                                name = enableSaveImageToVideoLocalWaterMaskMethod.name
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(enableSaveImageToVideoLocalWaterMaskMethod.paramTypeNames)
                                 }
-                            } else {
-                                YLog.error(
-                                    populateFailedMsg.format(
-                                        TAG,
-                                        "${Configs.ABTestServiceImpl.getDescriptor().name}.enableSaveImageToVideoLocalWaterMask"
-                                    )
-                                )
                             }
 
-                            if (enableVeAddLiveVideoWaterMarkMethodData != null) {
-                                enableVeAddLiveVideoWaterMark = method {
-                                    name = enableVeAddLiveVideoWaterMarkMethodData.name
-                                    parameters = MethodKt.parameters {
-                                        values.clear()
-                                        values.addAll(enableVeAddLiveVideoWaterMarkMethodData.paramTypeNames)
-                                    }
+                            enableVeAddLiveVideoWaterMark = method {
+                                name = enableVeAddLiveVideoWaterMarkMethod.name
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(enableVeAddLiveVideoWaterMarkMethod.paramTypeNames)
                                 }
-                            } else {
-                                YLog.error(
-                                    populateFailedMsg.format(
-                                        TAG,
-                                        "${Configs.ABTestServiceImpl.getDescriptor().name}.enableVeAddLiveVideoWaterMark"
-                                    )
-                                )
                             }
                         }
                     }.onFailure {
@@ -4616,45 +4600,29 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             }
                         }
 
-                        requireNotNullThen(
-                            storyServiceImplClassData
-                        ) { classData ->
+                        requireAllNotNullThen(
+                            storyServiceImplClassData,
+                            singleLivePhotoToMp4MethodData,
+                            convertImgToMp4MethodData
+                        ) { classData, singleLivePhotoToMp4Method, convertImgToMp4Method ->
                             class_ = class_ {
                                 name = classData.name
                             }
 
-                            if (singleLivePhotoToMp4MethodData != null) {
-                                convertSingleLivePhotoToMp4UseMusicUrl = method {
-                                    name = singleLivePhotoToMp4MethodData.name
-                                    parameters = MethodKt.parameters {
-                                        values.clear()
-                                        values.addAll(singleLivePhotoToMp4MethodData.paramTypeNames)
-                                    }
+                            convertSingleLivePhotoToMp4UseMusicUrl = method {
+                                name = singleLivePhotoToMp4Method.name
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(singleLivePhotoToMp4Method.paramTypeNames)
                                 }
-                            } else {
-                                YLog.error(
-                                    populateFailedMsg.format(
-                                        TAG,
-                                        "${Configs.StoryServiceImpl.getDescriptor().name}.convertSingleLivePhotoToMp4UseMusicUrl"
-                                    )
-                                )
                             }
 
-                            if (convertImgToMp4MethodData != null) {
-                                convertImgToMp4 = method {
-                                    name = convertImgToMp4MethodData.name
-                                    parameters = MethodKt.parameters {
-                                        values.clear()
-                                        values.addAll(convertImgToMp4MethodData.paramTypeNames)
-                                    }
+                            convertImgToMp4 = method {
+                                name = convertImgToMp4Method.name
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(convertImgToMp4Method.paramTypeNames)
                                 }
-                            } else {
-                                YLog.error(
-                                    populateFailedMsg.format(
-                                        TAG,
-                                        "${Configs.StoryServiceImpl.getDescriptor().name}.convertImgToMp4"
-                                    )
-                                )
                             }
                         }
                     }.onFailure {
