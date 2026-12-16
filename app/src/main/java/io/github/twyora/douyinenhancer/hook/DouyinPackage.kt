@@ -5,7 +5,6 @@
 package io.github.twyora.douyinenhancer.hook
 
 import android.content.Context
-import android.content.pm.PackageInfo
 import android.os.Build
 import com.google.protobuf.Descriptors
 import com.google.protobuf.Message
@@ -1493,17 +1492,6 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
             instance = DouyinPackage(classLoader, context)
         }
 
-        private fun resolveLastUpdateTime(context: Context, hostAppPackageInfo: PackageInfo): Long = maxOf(
-            hostAppPackageInfo.lastUpdateTime,
-            BuildConfig.BUILD_TIMESTAMP,
-            runCatching {
-                context.packageManager.getPackageInfo(
-                    AppProperties.PROJECT_NAMESPACE,
-                    0
-                ).lastUpdateTime
-            }.getOrDefault(hostAppPackageInfo.lastUpdateTime)
-        )
-
         private fun readHookInfo(context: Context): Configs.HookInfo {
             val hostAppPackageInfo = context.packageManager.getPackageInfo(
                 context.packageName,
@@ -1516,7 +1504,16 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                 hostAppPackageInfo.versionCode
             }
 
-            val lastUpdateTime = resolveLastUpdateTime(context, hostAppPackageInfo)
+            val lastUpdateTime = maxOf(
+                hostAppPackageInfo.lastUpdateTime,
+                BuildConfig.BUILD_TIMESTAMP,
+                runCatching {
+                    context.packageManager.getPackageInfo(
+                        AppProperties.PROJECT_NAMESPACE,
+                        0
+                    ).lastUpdateTime
+                }.getOrDefault(hostAppPackageInfo.lastUpdateTime)
+            )
 
             val cachedHookInfoFile = File(context.cacheDir, HookInfoFiles.HOOK_INFO_FILE_NAME)
             val cachedHookInfoBuilder = runCatching {
@@ -1722,7 +1719,16 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                 0
             )
 
-            lastUpdateTime = resolveLastUpdateTime(context, hostAppPackageInfo)
+            lastUpdateTime = maxOf(
+                hostAppPackageInfo.lastUpdateTime,
+                BuildConfig.BUILD_TIMESTAMP,
+                runCatching {
+                    context.packageManager.getPackageInfo(
+                        AppProperties.PROJECT_NAMESPACE,
+                        0
+                    ).lastUpdateTime
+                }.getOrDefault(hostAppPackageInfo.lastUpdateTime)
+            )
             moduleVersionCode = BuildConfig.VERSION_CODE
             moduleVersionName = BuildConfig.VERSION_NAME
             hostVersionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
