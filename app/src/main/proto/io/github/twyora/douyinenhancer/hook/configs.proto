@@ -543,6 +543,11 @@ message SafetyControlManager {
   optional Method request_video_safety_check = 2;
 }
 
+message OfflineKevaUtils {
+  optional Class class = 1;
+  optional Method get_cache_count = 2;
+}
+
 message HookInfo {
   uint64 last_update_time = 1;
   uint32 module_version_code = 2;
@@ -621,6 +626,7 @@ message HookInfo {
   optional ShareLinkConfig share_link_config = 86;
   optional ShareLinkHelper share_link_helper = 87;
   optional SafetyControlManager safety_control_manager = 88;
+  optional OfflineKevaUtils offline_keva_utils = 89;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65;
 }
