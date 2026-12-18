@@ -23,6 +23,8 @@
     <string name="pref_save_unfilter_today_pub_download_summary">将限时日常的保存至相册按钮从黑白名单中剔除</string>
     <string name="pref_save_preserve_offline_cache_title">保留离线缓存</string>
     <string name="pref_save_preserve_offline_cache_summary">阻止清理失效的离线缓存作品</string>
+    <string name="pref_save_unlimited_offline_cache_count_title">解除离线缓存数量限制</string>
+    <string name="pref_save_unlimited_offline_cache_count_summary">将离线缓存上限设为较大值</string>
 
     <string name="pref_category_feed">内容</string>
     <string name="pref_feed_disable_double_tap_digg_title">禁用双击点赞</string>

@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import org.erdtman.jcs.JsonCanonicalizer
 import org.json.JSONArray
@@ -64,7 +65,10 @@ class SettingsContentViewModel : ViewModel() {
             feedMultiImageRemoveWatermark.observe(),
             feedDownloadBypass.observe(),
             unfilterTodayPubDownload.observe(),
-            preserveOfflineCache.observe()
+            preserveOfflineCache.observe(),
+            offlineCacheCountLimit.observe().map {
+                it > 0
+            }
         ) { values ->
             SettingsContentSaveConfig(
                 purifyCommentImage = values[0],
@@ -74,7 +78,8 @@ class SettingsContentViewModel : ViewModel() {
                 removeMultiImageWatermark = values[4],
                 bypassVideoDownload = values[5],
                 unfilterTodayPubDownload = values[6],
-                preserveOfflineCache = values[7]
+                preserveOfflineCache = values[7],
+                unlimitedOfflineCacheCount = values[8]
             )
         }
     }
@@ -156,7 +161,8 @@ class SettingsContentViewModel : ViewModel() {
                     bypassVideoDownload = feedDownloadBypass.defValue,
                     removeMultiImageWatermark = feedMultiImageRemoveWatermark.defValue,
                     unfilterTodayPubDownload = unfilterTodayPubDownload.defValue,
-                    preserveOfflineCache = preserveOfflineCache.defValue
+                    preserveOfflineCache = preserveOfflineCache.defValue,
+                    unlimitedOfflineCacheCount = offlineCacheCountLimit.defValue > 0
                 )
             },
             feedState = with(ConfigManager.feed) {
@@ -387,6 +393,14 @@ class SettingsContentViewModel : ViewModel() {
 
     fun setPreserveOfflineCache(enable: Boolean) {
         ConfigManager.save.preserveOfflineCache.value = enable
+    }
+
+    fun setUnlimitedOfflineCacheCount(enable: Boolean) {
+        ConfigManager.save.offlineCacheCountLimit.value = if (enable) {
+            Int.MAX_VALUE
+        } else {
+            0
+        }
     }
 
     fun setDisableDoubleTapDigg(enable: Boolean) {

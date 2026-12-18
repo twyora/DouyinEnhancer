@@ -11,7 +11,8 @@ class SettingsContentSaveActions(
     val onBypassVideoDownloadChange: (Boolean) -> Unit,
     val onRemoveMultiImageWatermarkChange: (Boolean) -> Unit,
     val onUnfilterTodayPubDownloadChange: (Boolean) -> Unit,
-    val onPreserveOfflineCacheChange: (Boolean) -> Unit
+    val onPreserveOfflineCacheChange: (Boolean) -> Unit,
+    val onUnlimitedOfflineCacheCountChange: (Boolean) -> Unit
 )
 
 @Stable

@@ -111,6 +111,14 @@ fun SettingsContentSaveSection(
         ) {
             saveActions.onPreserveOfflineCacheChange(it)
         }
+
+        SwitchPreferenceItem(
+            title = stringResource(R.string.pref_save_unlimited_offline_cache_count_title),
+            summary = stringResource(R.string.pref_save_unlimited_offline_cache_count_summary),
+            checked = saveState.unlimitedOfflineCacheCount
+        ) {
+            saveActions.onUnlimitedOfflineCacheCountChange(it)
+        }
     }
 }
 
@@ -363,7 +371,8 @@ fun SettingsContentPreview() {
                 bypassVideoDownload = false,
                 removeMultiImageWatermark = false,
                 unfilterTodayPubDownload = false,
-                preserveOfflineCache = false
+                preserveOfflineCache = false,
+                unlimitedOfflineCacheCount = false
             ),
             SettingsContentFeedConfig(
                 disableDoubleTapDigg = false,
@@ -389,7 +398,8 @@ fun SettingsContentPreview() {
                 onBypassVideoDownloadChange = {},
                 onRemoveMultiImageWatermarkChange = {},
                 onUnfilterTodayPubDownloadChange = {},
-                onPreserveOfflineCacheChange = {}
+                onPreserveOfflineCacheChange = {},
+                onUnlimitedOfflineCacheCountChange = {}
             ),
             feedActions = SettingsContentFeedActions(
                 onNavigateToRecommendedFeedFilter = {},
