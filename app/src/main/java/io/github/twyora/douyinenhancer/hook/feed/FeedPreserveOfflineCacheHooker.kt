@@ -4,6 +4,7 @@ import com.highcapable.kavaref.extension.createInstance
 import com.highcapable.yukihookapi.extension.kavaref.intercept
 import com.highcapable.yukihookapi.hook.core.YukiHookCreator
 import com.highcapable.yukihookapi.hook.log.YLog
+import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.hook.DouyinBaseHooker
 import io.github.twyora.douyinenhancer.hook.DouyinPackage
 import io.github.twyora.douyinenhancer.hook.HookOnMainProcess
@@ -17,6 +18,11 @@ object FeedPreserveOfflineCacheHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
     override fun onHook() {
+        if (!ConfigManager.save.preserveOfflineCache.value) {
+            YLog.info("$TAG: preserve offline cache is disabled, skipping hook")
+            return
+        }
+
         installPreserveOfflineCacheHook().onFailure { throwable ->
             YLog.error("$TAG: failed to install preserve offline cache hook", throwable)
         }
