@@ -175,6 +175,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val shareLinkConfig = ShareLinkConfigModule(hookInfo.shareLinkConfig, classLoader)
     val shareLinkHelper = ShareLinkHelperModule(hookInfo.shareLinkHelper, classLoader)
     val safetyControlManager = SafetyControlManagerModule(hookInfo.safetyControlManager, classLoader)
+    val offlineKevaUtils = OfflineKevaUtilsModule(hookInfo.offlineKevaUtils, classLoader)
 
     class CommentImageStructModule internal constructor(
         private val configs: Configs.CommentImageStruct,
@@ -1249,6 +1250,17 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         companion object {
             const val OFFLINE_CENTER = "offline_center"
         }
+    }
+
+    class OfflineKevaUtilsModule internal constructor(private val configs: Configs.OfflineKevaUtils, private val classLoader: ClassLoader) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun getCacheCount() = Method(
+            configs.getCacheCount.nameOrNull,
+            configs.getCacheCount.parameters.valuesListOrNull
+        )
     }
 
     class DanmakuViewModule internal constructor(private val configs: Configs.DanmakuView, private val classLoader: ClassLoader) {
@@ -6080,6 +6092,59 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             populateFailedMsg.format(
                                 TAG,
                                 Configs.SafetyControlManager.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                offlineKevaUtils = offlineKevaUtils {
+                    runCatching {
+                        val kevaUtilsClassData = bridge.findClass {
+                            matcher {
+                                usingStrings {
+                                    add("offline_use_data_dialog_checkbox", StringMatchType.Equals)
+                                    add("cache_count", StringMatchType.Equals)
+                                }
+                            }
+                        }.singleOrNull()
+                        val getCacheCountMethodData = kevaUtilsClassData?.let {
+                            bridge.findMethod {
+                                searchClasses = listOf(it)
+                                matcher {
+                                    modifiers = Modifier.PUBLIC or Modifier.STATIC
+                                    returnType = "int"
+                                    paramCount = 0
+                                    usingStrings {
+                                        add {
+                                            value = "cache_count"
+                                            matchType = StringMatchType.Equals
+                                        }
+                                    }
+                                }
+                            }.singleOrNull()
+                        }
+
+                        requireAllNotNullThen(
+                            kevaUtilsClassData,
+                            getCacheCountMethodData
+                        ) { classData, getCacheCountMethod ->
+                            class_ = class_ {
+                                name = classData.name
+                            }
+                            getCacheCount = method {
+                                name = getCacheCountMethod.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(getCacheCountMethod.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.OfflineKevaUtils.getDescriptor().name
                             ),
                             it
                         )
