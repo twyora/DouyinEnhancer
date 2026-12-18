@@ -110,15 +110,10 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
                 ).takeIf {
                     !it.isNullOrEmpty()
                 }?.let { urlList ->
-                    val currentDownloadUrls = imageStruct.getField<List<*>>(
-                        douyin.imageUrlStruct.downloadUrlList
+                    imageStruct.setField(
+                        douyin.imageUrlStruct.downloadUrlList,
+                        urlList
                     )
-                    if (currentDownloadUrls != urlList) {
-                        imageStruct.setField(
-                            douyin.imageUrlStruct.downloadUrlList,
-                            urlList
-                        )
-                    }
                 } ?: run {
                     YLog.warn("$TAG: image has no play URL")
                 }
@@ -130,19 +125,13 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
                     video.invokeMethod(
                         douyin.video.getPlayAddr()
                     )?.let { playAddr ->
-                        val currentDownloadAddr = video.getField<Any>(
-                            douyin.video.downloadAddr
+                        video.setField(
+                            douyin.video.downloadAddr,
+                            playAddr
                         )
-                        if (currentDownloadAddr != playAddr) {
-                            video.setField(
-                                douyin.video.downloadAddr,
-                                playAddr
-                            )
-                            if (verbose) {
-                                YLog.debug("$TAG: play URL used as video download address")
-                            }
+                        if (verbose) {
+                            YLog.debug("$TAG: play URL used as video download address")
                         }
-                        playAddr
                     }?.also {
                         video.setField(
                             douyin.video.hasWaterMark,
