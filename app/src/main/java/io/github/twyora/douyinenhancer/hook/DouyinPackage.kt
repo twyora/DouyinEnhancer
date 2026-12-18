@@ -1506,6 +1506,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
 
             val lastUpdateTime = maxOf(
                 hostAppPackageInfo.lastUpdateTime,
+                BuildConfig.BUILD_TIMESTAMP,
                 runCatching {
                     context.packageManager.getPackageInfo(
                         AppProperties.PROJECT_NAMESPACE,
@@ -1720,12 +1721,12 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
 
             lastUpdateTime = maxOf(
                 hostAppPackageInfo.lastUpdateTime,
+                BuildConfig.BUILD_TIMESTAMP,
                 runCatching {
-                    context.packageManager
-                        .getPackageInfo(
-                            AppProperties.PROJECT_NAMESPACE,
-                            0
-                        ).lastUpdateTime
+                    context.packageManager.getPackageInfo(
+                        AppProperties.PROJECT_NAMESPACE,
+                        0
+                    ).lastUpdateTime
                 }.getOrDefault(hostAppPackageInfo.lastUpdateTime)
             )
             moduleVersionCode = BuildConfig.VERSION_CODE
@@ -3332,7 +3333,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                         add {
                                             usingStrings {
                                                 add("_with_watermark.mp4")
-                                                add("composeWaterMark")
+                                                add("DownloadLiveExecutor")
                                             }
                                         }
                                     }
@@ -3348,6 +3349,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             class_ = class_ {
                                 name = classData.name
                             }
+
                             enableSaveImageToVideoLocalWaterMask = method {
                                 name = enableSaveImageToVideoLocalWaterMaskMethod.name
                                 parameters = MethodKt.parameters {
@@ -3355,6 +3357,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                     values.addAll(enableSaveImageToVideoLocalWaterMaskMethod.paramTypeNames)
                                 }
                             }
+
                             enableVeAddLiveVideoWaterMark = method {
                                 name = enableVeAddLiveVideoWaterMarkMethod.name
                                 parameters = MethodKt.parameters {
@@ -4572,19 +4575,17 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                 matcher {
                                     modifiers = Modifier.PUBLIC or Modifier.FINAL
                                     returnType = "void"
-                                    params {
-                                        add("android.app.Activity")
-                                        add("androidx.lifecycle.LifecycleOwner")
-                                        add("java.util.List")
-                                        add("com.ss.android.ugc.aweme.music.model.Music")
-                                        add("boolean")
-                                        add("boolean")
-                                        add("java.lang.String")
-                                        add("java.lang.Integer")
-                                        add("kotlin.jvm.functions.Function1")
-                                    }
                                 }
-                            }.singleOrNull()
+                            }.singleOrNull { method ->
+                                val params = method.paramTypeNames
+                                params.size >= 9 &&
+                                    params[0] == "android.app.Activity" &&
+                                    params[1] == "androidx.lifecycle.LifecycleOwner" &&
+                                    params[2] == "java.util.List" &&
+                                    params[3] == "com.ss.android.ugc.aweme.music.model.Music" &&
+                                    "java.lang.Integer" in params &&
+                                    params.last() == "kotlin.jvm.functions.Function1"
+                            }
                         }
                         val convertImgToMp4MethodData = storyServiceImplClassData?.let {
                             bridge.findMethod {
@@ -4592,12 +4593,17 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                 matcher {
                                     modifiers = Modifier.PUBLIC or Modifier.FINAL
                                     returnType = "void"
-                                    paramCount = 8
                                     usingStrings {
                                         add("asve")
                                     }
                                 }
-                            }.singleOrNull()
+                            }.singleOrNull { method ->
+                                val params = method.paramTypeNames
+                                params.size >= 8 &&
+                                    params[0] == "android.content.Context" &&
+                                    params[1] == "androidx.lifecycle.LifecycleOwner" &&
+                                    params[2] == "java.lang.String"
+                            }
                         }
 
                         requireAllNotNullThen(
@@ -4608,6 +4614,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             class_ = class_ {
                                 name = classData.name
                             }
+
                             convertSingleLivePhotoToMp4UseMusicUrl = method {
                                 name = singleLivePhotoToMp4Method.name
                                 parameters = MethodKt.parameters {
