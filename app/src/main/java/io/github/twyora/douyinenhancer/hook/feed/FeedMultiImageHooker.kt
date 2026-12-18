@@ -272,22 +272,17 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
         }.resolveMethod(
             douyin.storyServiceImpl.convertImgToMp4()
         ).intercept {
-            val imagePath = args[2] as? String ?: run {
-                YLog.error("$TAG: ${args[2]?.javaClass?.name} is not String")
-                return@intercept proceed()
+            val vvicImagePathList = args.filterIsInstance<String>().toSet().filter {
+                it.isNotBlank() && File(it).canRead() && MimeTypeDetector.default.detect(it).getOrNull()?.mimeType == "image/vvic"
             }
-            val vvicImagePath = imagePath.takeIf {
-                it.isNotBlank() && File(it).exists() &&
-                    MimeTypeDetector.default.detect(it).getOrThrow().mimeType == "image/vvic"
-            }
-            if (vvicImagePath == null) {
-                return@intercept proceed()
-            } else if (verbose) {
-                YLog.debug("$TAG: vvic image path: $vvicImagePath")
+            if (verbose) {
+                YLog.debug("$TAG: vvic image path list: $vvicImagePathList")
             }
 
-            if (!overwriteVvicWithPng(vvicImagePath)) {
-                YLog.error("$TAG: failed to convert single vvic image to png in mp4 composer: $vvicImagePath")
+            vvicImagePathList.forEach {
+                if (!overwriteVvicWithPng(it)) {
+                    YLog.error("$TAG: failed to convert single vvic image to png in mp4 composer: $it")
+                }
             }
             proceed()
         }.apply {
@@ -305,19 +300,15 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
         }.resolveMethod(
             douyin.storyServiceImpl.convertSingleLivePhotoToMp4UseMusicUrl()
         ).intercept {
-            val imagePathList = args[2] as? List<*> ?: run {
-                YLog.error("$TAG: image path list is null")
+            val imagePathList = args.firstNotNullOfOrNull {
+                it as? List<*>
+            }?.toSet() ?: run {
+                YLog.error("$TAG: image path list not found in argument list")
                 return@intercept proceed()
             }
-            val vvicImagePathList = imagePathList.flatMap { element ->
-                when (element) {
-                    is String -> listOf(element)
-                    is Iterable<*> -> element.filterIsInstance<String>()
-                    else -> emptyList()
-                }
-            }.filter {
-                it.isNotBlank() && File(it).exists() &&
-                    MimeTypeDetector.default.detect(it).getOrThrow().mimeType == "image/vvic"
+            val vvicImagePathList = imagePathList.filterIsInstance<String>().filter {
+                it.isNotBlank() && File(it).canRead() &&
+                    MimeTypeDetector.default.detect(it).getOrNull()?.mimeType == "image/vvic"
             }
 
             if (verbose) {
