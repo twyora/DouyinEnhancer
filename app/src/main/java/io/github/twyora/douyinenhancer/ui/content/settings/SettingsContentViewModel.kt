@@ -63,7 +63,8 @@ class SettingsContentViewModel : ViewModel() {
             feedVideoRemoveWatermark.observe(),
             feedMultiImageRemoveWatermark.observe(),
             feedDownloadBypass.observe(),
-            unfilterTodayPubDownload.observe()
+            unfilterTodayPubDownload.observe(),
+            preserveOfflineCache.observe()
         ) { values ->
             SettingsContentSaveConfig(
                 purifyCommentImage = values[0],
@@ -72,7 +73,8 @@ class SettingsContentViewModel : ViewModel() {
                 removeVideoWatermark = values[3],
                 removeMultiImageWatermark = values[4],
                 bypassVideoDownload = values[5],
-                unfilterTodayPubDownload = values[6]
+                unfilterTodayPubDownload = values[6],
+                preserveOfflineCache = values[7]
             )
         }
     }
@@ -153,7 +155,8 @@ class SettingsContentViewModel : ViewModel() {
                     removeVideoWatermark = feedVideoRemoveWatermark.defValue,
                     bypassVideoDownload = feedDownloadBypass.defValue,
                     removeMultiImageWatermark = feedMultiImageRemoveWatermark.defValue,
-                    unfilterTodayPubDownload = unfilterTodayPubDownload.defValue
+                    unfilterTodayPubDownload = unfilterTodayPubDownload.defValue,
+                    preserveOfflineCache = preserveOfflineCache.defValue
                 )
             },
             feedState = with(ConfigManager.feed) {
@@ -380,6 +383,10 @@ class SettingsContentViewModel : ViewModel() {
 
     fun setUnfilterTodayPubDownload(enable: Boolean) {
         ConfigManager.save.unfilterTodayPubDownload.value = enable
+    }
+
+    fun setPreserveOfflineCache(enable: Boolean) {
+        ConfigManager.save.preserveOfflineCache.value = enable
     }
 
     fun setDisableDoubleTapDigg(enable: Boolean) {

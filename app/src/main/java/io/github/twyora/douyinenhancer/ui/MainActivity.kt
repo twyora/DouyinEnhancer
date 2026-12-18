@@ -626,6 +626,9 @@ class MainActivity : ComponentActivity() {
                 },
                 onUnfilterTodayPubDownloadChange = {
                     vm.setUnfilterTodayPubDownload(it)
+                },
+                onPreserveOfflineCacheChange = {
+                    vm.setPreserveOfflineCache(it)
                 }
             )
         }

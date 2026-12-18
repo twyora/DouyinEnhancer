@@ -537,6 +537,12 @@ message ShareLinkHelper {
   optional Method copy_link = 2;
 }
 
+message SafetyControlManager {
+  optional Class class = 1;
+  // Returns VideoSafetyCheckResponse; no proto symbol is needed by upper layers yet, kept here as a note.
+  optional Method request_video_safety_check = 2;
+}
+
 message HookInfo {
   uint64 last_update_time = 1;
   uint32 module_version_code = 2;
@@ -614,6 +620,7 @@ message HookInfo {
   optional ProSeekBarStateContextImpl pro_seek_bar_state_context_impl = 85;
   optional ShareLinkConfig share_link_config = 86;
   optional ShareLinkHelper share_link_helper = 87;
+  optional SafetyControlManager safety_control_manager = 88;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65;
 }

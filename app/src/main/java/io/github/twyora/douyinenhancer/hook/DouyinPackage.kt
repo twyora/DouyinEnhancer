@@ -174,6 +174,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val proSeekBarStateContextImpl = ProSeekBarStateContextImplModule(hookInfo.proSeekBarStateContextImpl, classLoader)
     val shareLinkConfig = ShareLinkConfigModule(hookInfo.shareLinkConfig, classLoader)
     val shareLinkHelper = ShareLinkHelperModule(hookInfo.shareLinkHelper, classLoader)
+    val safetyControlManager = SafetyControlManagerModule(hookInfo.safetyControlManager, classLoader)
 
     class CommentImageStructModule internal constructor(
         private val configs: Configs.CommentImageStruct,
@@ -1230,6 +1231,24 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
             configs.copyLink.nameOrNull,
             configs.copyLink.parameters.valuesListOrNull
         )
+    }
+
+    class SafetyControlManagerModule internal constructor(
+        private val configs: Configs.SafetyControlManager,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun requestVideoSafetyCheck() = Method(
+            configs.requestVideoSafetyCheck.nameOrNull,
+            configs.requestVideoSafetyCheck.parameters.valuesListOrNull
+        )
+
+        companion object {
+            const val OFFLINE_CENTER = "offline_center"
+        }
     }
 
     class DanmakuViewModule internal constructor(private val configs: Configs.DanmakuView, private val classLoader: ClassLoader) {
@@ -6011,6 +6030,56 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             populateFailedMsg.format(
                                 TAG,
                                 Configs.ShareLinkHelper.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                safetyControlManager = safetyControlManager {
+                    runCatching {
+                        val managerClassData = bridge.findClass {
+                            matcher {
+                                usingStrings {
+                                    add("SafetyControlManager", StringMatchType.Equals)
+                                    add("offline_center", StringMatchType.Equals)
+                                }
+                            }
+                        }.singleOrNull()
+
+                        val requestVideoSafetyCheckMethodData = managerClassData?.let {
+                            bridge.findMethod {
+                                searchClasses = listOf(it)
+                                matcher {
+                                    paramCount = 2
+                                    params {
+                                        add("java.lang.String")
+                                        add("java.util.List")
+                                    }
+                                }
+                            }.singleOrNull()
+                        }
+
+                        requireAllNotNullThen(
+                            managerClassData,
+                            requestVideoSafetyCheckMethodData
+                        ) { classData, requestVideoSafetyCheckMethod ->
+                            class_ = class_ {
+                                name = classData.name
+                            }
+                            requestVideoSafetyCheck = method {
+                                name = requestVideoSafetyCheckMethod.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(requestVideoSafetyCheckMethod.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.SafetyControlManager.getDescriptor().name
                             ),
                             it
                         )

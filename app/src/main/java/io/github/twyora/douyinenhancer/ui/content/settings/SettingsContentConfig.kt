@@ -7,7 +7,8 @@ data class SettingsContentSaveConfig(
     val removeVideoWatermark: Boolean,
     val bypassVideoDownload: Boolean,
     val removeMultiImageWatermark: Boolean,
-    val unfilterTodayPubDownload: Boolean
+    val unfilterTodayPubDownload: Boolean,
+    val preserveOfflineCache: Boolean
 )
 
 data class SettingsContentFeedConfig(
