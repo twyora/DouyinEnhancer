@@ -85,6 +85,7 @@ object FeedKeepCleanModeHooker : DouyinBaseHooker() {
                 return@intercept proceed()
             }
 
+            YLog.debug("$TAG: enter method: $enterMethod")
             if (dismissWithSurface && enterMethod in listOf(
                     DouyinPackage.DismissWindowEventModule.ENTER_METHOD_SLIDE_UP,
                     DouyinPackage.DismissWindowEventModule.ENTER_METHOD_SLIDE_DOWN

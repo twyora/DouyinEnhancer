@@ -22,9 +22,6 @@ import org.apache.commons.collections4.queue.CircularFifoQueue
 object FeedMultiImageHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     private val seenAwemeIds = CircularFifoQueue<String>(5)
 
     override fun onHook() {
@@ -85,6 +82,7 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
                 douyin.aweme.getAid()
             )?.let {
                 if (seenAwemeIds.contains(it)) {
+                    YLog.debug("$TAG: skipping multi-image post $it as it was already processed")
                     return@intercept proceed()
                 }
                 seenAwemeIds.add(it)
@@ -110,6 +108,7 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
                 ).takeIf {
                     !it.isNullOrEmpty()
                 }?.let { urlList ->
+                    YLog.info("$TAG: image has play URL, override download URL with $urlList")
                     imageStruct.setField(
                         douyin.imageUrlStruct.downloadUrlList,
                         urlList
@@ -129,9 +128,7 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
                             douyin.video.downloadAddr,
                             playAddr
                         )
-                        if (verbose) {
-                            YLog.debug("$TAG: play URL used as video download address")
-                        }
+                        YLog.info("$TAG: play URL used as video download address")
                     }?.also {
                         video.setField(
                             douyin.video.hasWaterMark,
@@ -160,9 +157,7 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
         }.resolveMethod(
             douyin.abTestServiceImpl.enableSaveImageToVideoLocalWaterMask()
         ).intercept {
-            if (verbose) {
-                YLog.debug("$TAG: disabling local watermark for save-image-to-video")
-            }
+            YLog.info("$TAG: disabling local watermark for save-image-to-video")
             false
         }.apply {
             onCallbackFailure { _, throwable ->
@@ -190,16 +185,16 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
                 douyin.absTask.getTargetFilePaths()
             )?.filterNotNull()?.filter {
                 it.isNotBlank() && File(it).exists() &&
-                    MimeTypeDetector.default.detect(it).getOrThrow().mimeType == "image/vvic"
+                    MimeTypeDetector.default.detect(it).getOrNull()?.mimeType == "image/vvic"
             }
 
-            if (verbose) {
-                YLog.debug("$TAG: vvic image path list: $vvicImagePathList")
-            }
+            YLog.info("$TAG: vvic image path list: $vvicImagePathList")
 
-            vvicImagePathList?.forEach {
-                if (!overwriteVvicWithPng(it)) {
-                    YLog.error("$TAG: failed to convert vvic cover image to png: $it")
+            vvicImagePathList?.forEach { it ->
+                overwriteVvicWithPng(it).onFailure { throwable ->
+                    YLog.error("$TAG: failed to convert $it to png", throwable)
+                }.onSuccess {
+                    YLog.debug("$TAG: converted $it to png")
                 }
             }
             proceed()
@@ -218,9 +213,7 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
         }.resolveMethod(
             douyin.abTestServiceImpl.enableVEAddLiveVideoWaterMark()
         ).intercept {
-            if (verbose) {
-                YLog.debug("$TAG: disabling watermark for live video")
-            }
+            YLog.info("$TAG: disabling watermark for live video")
             false
         }.apply {
             onCallbackFailure { _, throwable ->
@@ -248,15 +241,18 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
                 douyin.absTask.getTargetFilePaths()
             )?.filterNotNull()?.filter {
                 it.isNotBlank() && File(it).exists() &&
-                    MimeTypeDetector.default.detect(it).getOrThrow().mimeType == "image/vvic"
+                    MimeTypeDetector.default.detect(it).getOrNull()?.mimeType == "image/vvic"
             } ?: run {
                 YLog.error("$TAG: image file path is null when downloading image")
                 return@intercept proceed()
             }
 
-            imageFilePath.forEach {
-                if (!overwriteVvicWithPng(it)) {
-                    YLog.error("$TAG: failed to convert vvic image to png when downloading image: $it")
+            YLog.info("$TAG: vvic image path list: $imageFilePath")
+            imageFilePath.forEach { it ->
+                overwriteVvicWithPng(it).onFailure { throwable ->
+                    YLog.error("$TAG: failed to convert $it to png", throwable)
+                }.onSuccess {
+                    YLog.debug("$TAG: converted $it to png")
                 }
             }
             proceed()
@@ -278,13 +274,13 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
             val vvicImagePathList = args.filterIsInstance<String>().toSet().filter {
                 it.isNotBlank() && File(it).canRead() && MimeTypeDetector.default.detect(it).getOrNull()?.mimeType == "image/vvic"
             }
-            if (verbose) {
-                YLog.debug("$TAG: vvic image path list: $vvicImagePathList")
-            }
 
+            YLog.info("$TAG: vvic image path list: $vvicImagePathList")
             vvicImagePathList.forEach {
-                if (!overwriteVvicWithPng(it)) {
-                    YLog.error("$TAG: failed to convert single vvic image to png in mp4 composer: $it")
+                overwriteVvicWithPng(it).onFailure { throwable ->
+                    YLog.error("$TAG: failed to convert $it to png", throwable)
+                }.onSuccess {
+                    YLog.debug("$TAG: converted $it to png")
                 }
             }
             proceed()
@@ -314,13 +310,12 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
                     MimeTypeDetector.default.detect(it).getOrNull()?.mimeType == "image/vvic"
             }
 
-            if (verbose) {
-                YLog.debug("$TAG: vvic image path list: $vvicImagePathList")
-            }
-
+            YLog.info("$TAG: vvic image path list: $vvicImagePathList")
             vvicImagePathList.forEach {
-                if (!overwriteVvicWithPng(it)) {
-                    YLog.error("$TAG: failed to convert multi vvic images to png in mp4 composer: $it")
+                overwriteVvicWithPng(it).onFailure { throwable ->
+                    YLog.error("$TAG: failed to convert $it to png", throwable)
+                }.onSuccess {
+                    YLog.debug("$TAG: converted $it to png")
                 }
             }
             proceed()
@@ -331,29 +326,20 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
         }
     }
 
-    private fun overwriteVvicWithPng(imageFilePath: String): Boolean {
+    private fun overwriteVvicWithPng(imageFilePath: String) = runCatching {
         val imageFile = File(imageFilePath)
-        if (!imageFile.exists()) {
-            YLog.error("$TAG: failed to overwrite vvic image, source file does not exist: ${imageFile.absolutePath}")
-            return false
+        if (!imageFile.canRead()) {
+            throw kotlinx.io.IOException("image file not readable: ${imageFile.absolutePath}")
         }
-        if (verbose) {
-            YLog.debug("$TAG: image file absolute path: ${imageFile.absolutePath}")
-        }
+        YLog.debug("$TAG: image file absolute path: ${imageFile.absolutePath}")
 
         val fvvicInfo = MimeTypeDetector.default.detect(imageFile).getOrThrow()
-        if (fvvicInfo.mimeType != "image/vvic") {
-            if (verbose) {
-                YLog.debug("$TAG: image is not in vvic format (got ${fvvicInfo.mimeType}), skipping")
-            }
-            return true
+        require(fvvicInfo.mimeType == "image/vvic") {
+            "image is not in vvic format; got ${fvvicInfo.mimeType}"
         }
 
-        val imageBytes = runCatching {
-            FileInputStream(imageFile).use { it.readBytes() }
-        }.getOrElse {
-            YLog.error("$TAG: failed to read vvic image for png conversion: ${imageFile.absolutePath}", it)
-            return false
+        val imageBytes = FileInputStream(imageFile).use {
+            it.readBytes()
         }
 
         val bitmap = douyin.heif.selfClass?.invokeStaticMethod(
@@ -396,27 +382,17 @@ object FeedMultiImageHooker : DouyinBaseHooker() {
             douyin.closeableReference.get()
         )
         if (bitmap == null) {
-            YLog.error("$TAG: failed to decode vvic image to bitmap: ${imageFile.absolutePath}")
-            return false
+            throw RuntimeException("failed to decode vvic image to bitmap")
         }
 
         val pngFile = imageFile.resolveSibling("${imageFile.nameWithoutExtension}.png")
         try {
-            runCatching {
-                pngFile.outputStream().use { out ->
-                    require(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
-                        "failed to compress vvic image to png"
-                    }
+            pngFile.outputStream().use { out ->
+                require(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                    "failed to compress vvic image to png"
                 }
-                imageFile.writeBytes(pngFile.readBytes())
-            }.onFailure {
-                YLog.error("$TAG: failed to overwrite vvic image with png: ${imageFile.absolutePath}", it)
-                return false
             }
-            if (verbose) {
-                YLog.debug("$TAG: converted vvic image to png: ${imageFile.absolutePath}")
-            }
-            return true
+            imageFile.writeBytes(pngFile.readBytes())
         } finally {
             bitmap.recycle()
             pngFile.delete()

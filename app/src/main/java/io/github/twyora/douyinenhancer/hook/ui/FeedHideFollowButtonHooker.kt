@@ -14,9 +14,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 object FeedHideFollowButtonHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.ui.hideFollowButton.value) {
             YLog.info("$TAG: follow button hiding disabled, skipping hook")
@@ -55,9 +52,7 @@ object FeedHideFollowButtonHooker : DouyinBaseHooker() {
             val followStatus = arg<Int>(followStatusIndex)
 
             if (followStatus == DouyinPackage.UserModule.FOLLOW_STATUS_UNFOLLOWED) {
-                if (verbose) {
-                    YLog.debug("$TAG: forcing unfollowed status to ${DouyinPackage.UserModule.FOLLOW_STATUS_FOLLOWING}")
-                }
+                YLog.info("$TAG: forcing unfollowed status to ${DouyinPackage.UserModule.FOLLOW_STATUS_FOLLOWING}")
                 proceed(
                     args.toTypedArray().apply {
                         set(followStatusIndex, DouyinPackage.UserModule.FOLLOW_STATUS_FOLLOWING)
@@ -82,12 +77,10 @@ object FeedHideFollowButtonHooker : DouyinBaseHooker() {
         }.resolveMethod(
             douyin.feedAvatarPresenter.performFollow()
         ).intercept {
-            if (verbose) {
-                val source = args.firstNotNullOfOrNull {
-                    it as? String
-                }
-                YLog.debug("$TAG: blocking follow action from $source")
+            val source = args.firstNotNullOfOrNull {
+                it as? String
             }
+            YLog.info("$TAG: blocking follow action from $source")
             false
         }.apply {
             onCallbackFailure { _, throwable ->

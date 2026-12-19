@@ -17,9 +17,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 object FeedDoubleTapOpenCommentHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.feed.doubleTapOpenComment.value) {
             YLog.info("$TAG: double-tap to open comment panel is disabled, skipping hook")
@@ -47,6 +44,7 @@ object FeedDoubleTapOpenCommentHooker : DouyinBaseHooker() {
                 YLog.error("$TAG: current aweme is null")
                 return@intercept result
             }
+            YLog.debug("$TAG: aweme id: ${aweme.getFieldOrNull<String>(douyin.aweme.aid)}")
 
             val openCommentPanelEvent = douyin.videoEvent.selfClass?.createInstance(
                 DouyinPackage.VideoEventModule.EVENT_OPEN_COMMENT_PANEL,
@@ -60,18 +58,13 @@ object FeedDoubleTapOpenCommentHooker : DouyinBaseHooker() {
                 douyin.baseListFragmentPanel.handleVideoEvent(),
                 openCommentPanelEvent
             ).also {
-                if (verbose) {
-                    val awemeId = aweme.getFieldOrNull<String>(
-                        douyin.aweme.aid
-                    )
-                    YLog.debug("$TAG: dispatched open-comment-panel event for current aweme, aid: $awemeId")
-                }
+                YLog.info("$TAG: dispatched open-comment-panel event")
             }
 
             result
         }.apply {
             onCallbackFailure { _, throwable ->
-                YLog.error("$TAG: failed to dispatch open-comment-panel event for current aweme", throwable)
+                YLog.error("$TAG: failed to dispatch open-comment-panel event", throwable)
             }
         }
     }

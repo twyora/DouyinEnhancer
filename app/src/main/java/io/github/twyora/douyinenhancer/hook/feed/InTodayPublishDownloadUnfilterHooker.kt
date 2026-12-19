@@ -23,9 +23,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.setField
 object InTodayPublishDownloadUnfilterHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     val downloadId by lazy {
         with(douyin.lppConfigModuleId) {
             selfClass?.getStaticFieldOrNull(
@@ -154,9 +151,7 @@ object InTodayPublishDownloadUnfilterHooker : DouyinBaseHooker() {
                         }
                     }
                 } else {
-                    if (verbose) {
-                        YLog.debug("$TAG: save-to-album already present in legacy story panel groups")
-                    }
+                    YLog.info("$TAG: save-to-album already present in legacy story panel groups")
                     functionGroupList
                 }
             }
@@ -245,6 +240,7 @@ object InTodayPublishDownloadUnfilterHooker : DouyinBaseHooker() {
         ).intercept {
             val whiteList = proceed<List<*>>()
 
+            YLog.debug("$TAG: story panel button allowlist for others: $whiteList")
             whiteList?.let { list ->
                 if (downloadId in list) {
                     list

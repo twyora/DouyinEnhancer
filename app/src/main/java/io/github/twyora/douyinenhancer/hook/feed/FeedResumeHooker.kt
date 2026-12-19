@@ -14,9 +14,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 object FeedResumeHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.feed.blockResumePlayback.value) {
             YLog.info("$TAG: block resume playback is disabled, skipping hook")
@@ -42,12 +39,12 @@ object FeedResumeHooker : DouyinBaseHooker() {
                 douyin.playStatusHelper.playStatus
             ) ?: DouyinPackage.PlayStatusHelperModule.PLAY_STATUS_PAUSED
 
+            YLog.debug("$TAG: current play status: $playStatus")
             if (playStatus != DouyinPackage.PlayStatusHelperModule.PLAY_STATUS_PAUSED) {
                 return@intercept proceed()
-            } else if (verbose) {
-                YLog.debug("$TAG: current play status is paused; intercept to prevent resume")
             }
 
+            YLog.info("$TAG: current play status is paused; intercept to prevent resume")
             false
         }.apply {
             onCallbackFailure { _, throwable ->

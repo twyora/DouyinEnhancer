@@ -13,9 +13,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 object CommentImageHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.save.purifyCommentImage.value) {
             YLog.info("$TAG: purify comment image disabled, skipping hook")
@@ -37,13 +34,12 @@ object CommentImageHooker : DouyinBaseHooker() {
         ).intercept {
             val originUrl = instance.getField(
                 douyin.commentImageStruct.originUrl
-            )?.also {
-                if (verbose) {
-                    YLog.debug("$TAG: origin url present, override download url with origin url")
-                }
-            }
+            )
 
-            originUrl ?: proceed()
+            originUrl?.let {
+                YLog.debug("$TAG: origin url present, override download url with $it")
+                it
+            } ?: proceed()
         }.apply {
             onCallbackFailure { _, throwable ->
                 YLog.error("$TAG: failed to override download url with origin url", throwable)

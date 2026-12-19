@@ -77,10 +77,8 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
             readHookInfo(context)
         }
 
-        if (verbose) {
-            YLog.debug("$TAG: load hookInfo time: $time")
-            YLog.debug("$TAG: hookInfo: $result")
-        }
+        YLog.debug("$TAG: load hookInfo time: $time")
+        YLog.info("$TAG: hookInfo: $result")
 
         result
     }
@@ -1511,9 +1509,6 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
 
     companion object {
         private val TAG = DouyinPackage::class.simpleName
-
-        private val verbose
-            get() = !ConfigManager.module.verboseDisabled.value
 
         @Volatile
         lateinit var instance: DouyinPackage
