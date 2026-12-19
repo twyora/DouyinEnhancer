@@ -46,6 +46,8 @@ A small Xposed module that adds quality-of-life features to Douyin
 - Always show feed progress bar
 - Always show description time
 - Clean share links when copying
+- Prevent invalidated offline posts from being removed.
+- Remove the offline cache count limit.
 
 ---
 See more about future development: [PM.md](PM.md)
