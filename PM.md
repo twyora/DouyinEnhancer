@@ -2,6 +2,8 @@
 
 ## In Progress
 
+- Transparent bottom bar
+
 ## TODO
 
 - [ ] Save favorited emojis to album
