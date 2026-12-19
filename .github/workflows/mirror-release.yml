@@ -26,18 +26,36 @@ jobs:
           mkdir -p assets
           gh release download "$TAG" --repo "$SRC_REPO" --dir assets
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4.0.4
+
+      - name: Resolve mirror tag from APK
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          apk=$(find assets -maxdepth 1 -name '*.apk' -print -quit)
+          if [ -z "$apk" ]; then
+            echo "::error::No APK asset found in the release; cannot resolve the versionCode-versionName tag"
+            exit 1
+          fi
+          version_code=$(apkanalyzer manifest version-code "$apk")
+          version_name=$(apkanalyzer manifest version-name "$apk")
+          mirror_tag="${version_code}-${version_name}"
+          echo "Resolved mirror tag: ${mirror_tag} (from ${apk})"
+          echo "MIRROR_TAG=${mirror_tag}" >> "$GITHUB_ENV"
+
       - name: Mirror release (create or overwrite)
         env:
           GH_TOKEN: ${{ secrets.MIRROR_RELEASE_TOKEN }} # Token with write permission for destination repo
         run: |
           shopt -s nullglob
           files=(assets/*)
-          common=(--repo "$DST_REPO" --title "${TITLE:-$TAG}" --notes "$BODY" --prerelease="$PRERELEASE")
-          if gh release view "$TAG" --repo "$DST_REPO" >/dev/null 2>&1; then
-            gh release edit "$TAG" "${common[@]}" --draft=false
+          common=(--repo "$DST_REPO" --title "${TITLE:-$MIRROR_TAG}" --notes "$BODY" --prerelease="$PRERELEASE")
+          if gh release view "$MIRROR_TAG" --repo "$DST_REPO" >/dev/null 2>&1; then
+            gh release edit "$MIRROR_TAG" "${common[@]}" --draft=false
             if [ "${#files[@]}" -gt 0 ]; then
-              gh release upload "$TAG" "${files[@]}" --repo "$DST_REPO" --clobber
+              gh release upload "$MIRROR_TAG" "${files[@]}" --repo "$DST_REPO" --clobber
             fi
           else
-            gh release create "$TAG" "${files[@]}" "${common[@]}"
+            gh release create "$MIRROR_TAG" "${files[@]}" "${common[@]}"
           fi
