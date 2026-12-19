@@ -14,9 +14,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 object DanmakuViewHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     private val danmakuViewIds = ArraySet<Int>().apply {
         add(View.generateViewId())
     }
@@ -51,14 +48,10 @@ object DanmakuViewHooker : DouyinBaseHooker() {
 
             if (danmakuView.id == View.NO_ID) {
                 val danmakuViewId = danmakuViewIds.first()
-                if (verbose) {
-                    YLog.debug("$TAG: assign danmaku view id($danmakuViewId) to view without id")
-                }
+                YLog.info("$TAG: assign danmaku view ID ($danmakuViewId) to the view without an ID")
                 danmakuView.id = danmakuViewId
             } else {
-                if (verbose) {
-                    YLog.debug("$TAG: collect existing danmaku view id(${danmakuView.id})")
-                }
+                YLog.info("$TAG: collect existing danmaku view id(${danmakuView.id})")
                 danmakuViewIds.add(danmakuView.id)
             }
             result
@@ -84,10 +77,12 @@ object DanmakuViewHooker : DouyinBaseHooker() {
                 return@intercept proceed()
             }
 
+            YLog.debug("$TAG: danmaku view ids: $danmakuViewIds")
             if (danmakuViewIds.none {
                     managedView.findViewById<View?>(it) != null
                 }
             ) {
+                YLog.warn("$TAG: no danmaku view found in managed view")
                 return@intercept proceed()
             }
 

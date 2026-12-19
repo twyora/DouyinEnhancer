@@ -12,7 +12,6 @@ import com.highcapable.yukihookapi.hook.core.YukiHookCreator
 import com.highcapable.yukihookapi.hook.factory.injectModuleResources
 import com.highcapable.yukihookapi.hook.log.YLog
 import io.github.twyora.douyinenhancer.R
-import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.hook.DouyinBaseHooker
 import io.github.twyora.douyinenhancer.hook.HookOnMainProcess
 import io.github.twyora.douyinenhancer.ui.legacy.LegacyConfigDeprecationDialog
@@ -23,9 +22,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 @HookOnMainProcess
 object SettingsEntryHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
-
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
 
     override fun onHook() {
         installModuleSettingsEntryHook().onFailure { throwable ->
@@ -96,6 +92,7 @@ object SettingsEntryHooker : DouyinBaseHooker() {
 
             moduleSettingsCommonItemView.apply {
                 setOnClickListener {
+                    YLog.debug("$TAG: clicked module settings entry")
                     activity.startActivity(
                         Intent(
                             Intent.ACTION_VIEW,
@@ -104,6 +101,7 @@ object SettingsEntryHooker : DouyinBaseHooker() {
                     )
                 }
                 setOnLongClickListener {
+                    YLog.debug("$TAG: long-clicked module settings entry")
                     LegacyConfigDeprecationDialog.show(activity)
                     true
                 }
@@ -119,9 +117,7 @@ object SettingsEntryHooker : DouyinBaseHooker() {
                     return@intercept result
                 }
 
-            if (verbose) {
-                YLog.debug("$TAG: module settings entry prepared, adding view to settings")
-            }
+            YLog.info("$TAG: module settings entry prepared, adding view to settings")
             targetParent.addView(
                 moduleSettingsCommonItemView,
                 0
@@ -162,9 +158,7 @@ object SettingsEntryHooker : DouyinBaseHooker() {
                 return@intercept result
             }
 
-            if (verbose) {
-                YLog.debug("$TAG: attaching long click listener on about_ame view to open settings dialog")
-            }
+            YLog.info("$TAG: attaching long click listener on about_ame view to open settings dialog")
             aboutAwemeView.setOnLongClickListener {
                 activity.startActivity(
                     Intent(

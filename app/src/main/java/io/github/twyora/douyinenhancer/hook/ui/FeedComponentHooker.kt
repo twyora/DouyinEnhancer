@@ -77,7 +77,9 @@ object FeedComponentHooker : DouyinBaseHooker() {
             it.first
         }.mapNotNull {
             douyin.fluxComponentId.selfClass?.getStaticFieldOrNull(it.second)
-        }.toSet()
+        }.toSet().takeIf {
+            it.isNotEmpty()
+        }
     }
 
     override fun onHook() {
@@ -98,9 +100,16 @@ object FeedComponentHooker : DouyinBaseHooker() {
         }.resolveMethod(
             douyin.fluxComponentDataAction.getSet()
         ).intercept {
-            proceed<MutableSet<*>>()?.apply {
-                removeAll(blockComponentItems)
+            val result = proceed<MutableSet<*>>() ?: run {
+                YLog.error("$TAG: original playback component items is null")
+                return@intercept null
             }
+
+            blockComponentItems?.let {
+                result.removeAll(it)
+            }
+
+            result
         }.apply {
             onCallbackFailure { _, throwable ->
                 YLog.error("$TAG: failed to block playback components", throwable)

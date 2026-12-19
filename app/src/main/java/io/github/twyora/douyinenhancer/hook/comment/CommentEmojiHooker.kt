@@ -33,9 +33,6 @@ import kotlinx.io.files.SystemFileSystem
 object CommentEmojiHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.save.unlockCommentEmoji.value) {
             YLog.info("$TAG: unlock comment emoji is disabled, skipping hook")
@@ -96,13 +93,10 @@ object CommentEmojiHooker : DouyinBaseHooker() {
                 douyin.urlModel.urlList
             )?.takeIf {
                 it.isNotEmpty()
-            }?.also {
-                if (verbose) {
-                    YLog.debug("$TAG: emoji comment detected, forcing save image button visible")
-                }
             }
 
             if (emojiUrls != null) {
+                YLog.info("$TAG: emoji comment detected, forcing save image button visible")
                 true
             } else {
                 proceed()
@@ -137,16 +131,17 @@ object CommentEmojiHooker : DouyinBaseHooker() {
                 douyin.emoji.animateUrl
             )?.getField<List<String>>(
                 douyin.urlModel.urlList
-            ) ?: return@intercept proceed()
+            )
 
-            if (emojiUrls.isEmpty()) {
-                YLog.warn("$TAG: emoji URL list is empty, skipping emoji injection")
+            if (emojiUrls.isNullOrEmpty()) {
+                YLog.error("$TAG: emoji URL list is null or empty")
                 return@intercept proceed()
             }
 
-            injectEmojiUrls(comment, emojiUrls)
-            if (verbose) {
-                YLog.debug("$TAG: injected ${emojiUrls.size} emoji URL(s) into comment")
+            injectEmojiUrls(comment, emojiUrls).onFailure {
+                YLog.error("$TAG: failed to inject emoji URLs $emojiUrls into comment", it)
+            }.onSuccess {
+                YLog.info("$TAG: injected emoji URLs $emojiUrls into comment")
             }
 
             proceed(arrayOf(0))
@@ -187,7 +182,7 @@ object CommentEmojiHooker : DouyinBaseHooker() {
                 return@intercept proceed()
             }
             val sourceFileInfo = MimeTypeDetector.default.detect(sourcePath).getOrThrow()
-            YLog.info("$TAG: source MIME type: ${sourceFileInfo.mimeType}")
+            YLog.debug("$TAG: source file type info: $sourceFileInfo")
 
             val saveFilePrefix = "comment_${
                 (dlUrl + System.currentTimeMillis().toString()).md5Hex()
@@ -195,15 +190,15 @@ object CommentEmojiHooker : DouyinBaseHooker() {
 
             // prepare file to save
             var fileToSave = sourcePath
-            var saveFileExt = sourceFileInfo.dotExtensions?.firstOrNull() ?: ".gif"
+            var saveFileExt = sourceFileInfo.dotExtensions?.firstOrNull() ?: ".png"
             var hasTempFile = false
 
             if (!sourceFileInfo.mimeType.startsWith("image/heif")) {
-                YLog.warn("$TAG: not a gif file, MIME type: ${sourceFileInfo.mimeType}")
+                YLog.warn("$TAG: not a emoji file, MIME type: ${sourceFileInfo.mimeType}")
                 return@intercept proceed()
             }
 
-            YLog.info("$TAG: detected emoji file, MIME type: ${sourceFileInfo.mimeType}")
+            YLog.info("$TAG: detected emoji file, type info: $sourceFileInfo")
 
             // convert video source to GIF animation
             if (sourceFileInfo.mimeType == "image/heif-sequence") {
@@ -217,12 +212,12 @@ object CommentEmojiHooker : DouyinBaseHooker() {
                     )
                 }${File.separator}$saveFilePrefix.gif"
 
-                if (convertMedia2Gif(sourcePath, gifTempPath)) {
+                convertMedia2Gif(sourcePath, gifTempPath).onFailure {
+                    YLog.error("$TAG: convert video to GIF failed, falling back to direct copy", it)
+                }.onSuccess {
                     fileToSave = gifTempPath
                     saveFileExt = ".gif"
                     hasTempFile = true
-                } else {
-                    YLog.error("$TAG: convert video to GIF failed, falling back to direct copy")
                 }
             }
 
@@ -235,9 +230,7 @@ object CommentEmojiHooker : DouyinBaseHooker() {
             )?.let {
                 "$it${File.separator}$saveFilePrefix$saveFileExt"
             }?.also {
-                if (verbose) {
-                    YLog.debug("$TAG: saving emoji to $it")
-                }
+                YLog.debug("$TAG: saving emoji to $it")
             } ?: run {
                 YLog.error("$TAG: album save path is null")
                 return@intercept proceed()
@@ -299,21 +292,29 @@ object CommentEmojiHooker : DouyinBaseHooker() {
             }
 
             // original createUri failed; build a URI manually via getImageUri
-            val filePath = args[0] as? String
+            val filePath = args.firstNotNullOfOrNull {
+                it as? String
+            }
+            YLog.debug("$TAG: file path: $filePath")
             if (filePath.isNullOrEmpty()) {
+                YLog.error("$TAG: file path is null or empty")
+                return@intercept uriRet
+            } else if (!File(filePath).canRead()) {
+                YLog.error("$TAG: file $filePath is not readable")
                 return@intercept uriRet
             }
+
             val fileExt = filePath.substringAfterLast('.', "")
 
             val fileMimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(fileExt)
             if (fileMimeType == null) {
-                YLog.error("$TAG: createUri failed, unable to resolve MIME type")
+                YLog.error("$TAG: unable to resolve MIME type for $fileExt")
                 return@intercept uriRet
             } else if (
                 !(fileMimeType.startsWith("image/") || fileMimeType.startsWith("video/"))
             ) {
                 YLog.error(
-                    "$TAG: MIME type restricted when invoking createUri: $fileMimeType"
+                    "$TAG: MIME type restricted: $fileMimeType, not a media file"
                 )
                 return@intercept uriRet
             }
@@ -362,7 +363,11 @@ object CommentEmojiHooker : DouyinBaseHooker() {
         }
     }
 
-    private fun injectEmojiUrls(comment: Any, emojiUrls: List<String>) {
+    private fun injectEmojiUrls(comment: Any, emojiUrls: List<String>) = runCatching {
+        require(douyin.comment.selfClass?.isInstance(comment) == true) {
+            "not a comment"
+        }
+
         var imageList = comment.getField<List<*>>(
             douyin.comment.imageList
         )
@@ -375,7 +380,7 @@ object CommentEmojiHooker : DouyinBaseHooker() {
             )
         }
 
-        val targetStruct = imageList[0]
+        val targetStruct = imageList.first()
         var urlModel = targetStruct?.getField(
             douyin.commentImageStruct.downloadUrl
         )
@@ -386,43 +391,49 @@ object CommentEmojiHooker : DouyinBaseHooker() {
                 urlModel
             )
         }
-        urlModel?.setField(douyin.urlModel.urlList, emojiUrls)
+
+        requireNotNull(urlModel) {
+            "urlModel is null"
+        }.setField(douyin.urlModel.urlList, emojiUrls)
     }
 
-    private fun convertMedia2Gif(mediaPath: String, gifPath: String): Boolean {
+    private fun convertMedia2Gif(mediaPath: String, gifPath: String) = runCatching {
         val heifImage = douyin.heifImage.selfClass?.invokeStaticMethod(
             douyin.heifImage.create(),
             File(mediaPath).readBytes()
         )
-        if (heifImage == null) {
-            YLog.error("$TAG: HeifImage from $mediaPath is null")
-            return false
+        requireNotNull(heifImage) {
+            "HeifImage from $mediaPath is null"
         }
 
         try {
-            val frameCount = heifImage.invokeMethod<Int>(
-                douyin.heifImage.getFrameCount()
-            ) ?: run {
-                YLog.error("$TAG: frame count is null")
-                return false
+            val frameCount = requireNotNull(
+                heifImage.invokeMethod<Int>(
+                    douyin.heifImage.getFrameCount()
+                )
+            ) {
+                "frame count is null"
             }
-            val frameDuration = heifImage.invokeMethod<IntArray>(
-                douyin.heifImage.getFrameDurations()
-            ) ?: run {
-                YLog.error("$TAG: frame durations is null")
-                return false
+            val frameDuration = requireNotNull(
+                heifImage.invokeMethod<IntArray>(
+                    douyin.heifImage.getFrameDurations()
+                )
+            ) {
+                "frame durations is null"
             }
-            val frameWidth = heifImage.invokeMethod<Int>(
-                douyin.heifImage.getWidth()
-            ) ?: run {
-                YLog.error("$TAG: frame width is null")
-                return false
+            val frameWidth = requireNotNull(
+                heifImage.invokeMethod<Int>(
+                    douyin.heifImage.getWidth()
+                )
+            ) {
+                "frame width is null"
             }
-            val frameHeight = heifImage.invokeMethod<Int>(
-                douyin.heifImage.getHeight()
-            ) ?: run {
-                YLog.error("$TAG: frame height is null")
-                return false
+            val frameHeight = requireNotNull(
+                heifImage.invokeMethod<Int>(
+                    douyin.heifImage.getHeight()
+                )
+            ) {
+                "frame height is null"
             }
 
             YLog.info("$TAG: decoding HeifImage ${frameWidth}x$frameHeight, $frameCount frame(s)")
@@ -457,10 +468,6 @@ object CommentEmojiHooker : DouyinBaseHooker() {
                     }
                 }
             }
-            return true
-        } catch (e: Exception) {
-            YLog.error("$TAG: convert media to gif failed", e)
-            return false
         } finally {
             heifImage.invokeMethodOnlyQuietly(
                 douyin.heifImage.dispose()

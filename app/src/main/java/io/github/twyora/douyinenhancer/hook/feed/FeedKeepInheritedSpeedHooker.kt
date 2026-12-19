@@ -16,9 +16,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 object FeedKeepInheritedSpeedHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.feed.keepInheritedSpeed.value) {
             YLog.info("$TAG: keep inherited speed is disabled, skipping hook")
@@ -41,9 +38,7 @@ object FeedKeepInheritedSpeedHooker : DouyinBaseHooker() {
             val enabled = proceed<Boolean>()
 
             if (enabled != true) {
-                if (verbose) {
-                    YLog.debug("$TAG: inherited playback speed kept across feed switch")
-                }
+                YLog.info("$TAG: inherited playback speed kept across feed switch")
                 true
             } else {
                 enabled

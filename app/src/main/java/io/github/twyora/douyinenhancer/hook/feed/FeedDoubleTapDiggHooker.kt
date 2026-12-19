@@ -12,9 +12,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 object FeedDoubleTapDiggHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.feed.interceptDoubleTapDigg.value) {
             YLog.info("$TAG: double-tap digg interception is disabled, skipping hook")
@@ -34,9 +31,7 @@ object FeedDoubleTapDiggHooker : DouyinBaseHooker() {
         }.resolveMethod(
             douyin.baseListFragmentPanel.handleBigDiggViewClick()
         ).intercept {
-            if (verbose) {
-                YLog.debug("$TAG: intercepting double-tap digg")
-            }
+            YLog.info("$TAG: intercepting double-tap digg")
             null
         }.apply {
             onCallbackFailure { _, throwable ->

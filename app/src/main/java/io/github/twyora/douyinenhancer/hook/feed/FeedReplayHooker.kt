@@ -15,9 +15,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 object FeedReplayHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.feed.blockAutoReplay.value) {
             YLog.info("$TAG: block auto replay is disabled, skipping hook")
@@ -55,11 +52,12 @@ object FeedReplayHooker : DouyinBaseHooker() {
                 return@intercept result
             }
 
+            YLog.debug("$TAG: video player event code: $code")
             if (code != DouyinPackage.VideoPlayerStatusModule.EVENT_PLAY_COMPLETED) {
                 return@intercept result
-            } else if (verbose) {
-                YLog.debug("$TAG: pause when feed playback completes")
             }
+
+            YLog.info("$TAG: pause when feed playback completes")
             instance.invokeMethodOnly(
                 douyin.baseListFragmentPanel.handlePause(),
                 true

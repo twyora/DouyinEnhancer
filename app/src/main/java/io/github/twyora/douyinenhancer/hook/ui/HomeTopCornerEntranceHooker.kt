@@ -22,7 +22,9 @@ object HomeTopCornerEntranceHooker : DouyinBaseHooker() {
             } else {
                 null
             }
-        )
+        ).takeIf {
+            it.isNotEmpty()
+        }
     }
 
     private val blockLeftEntranceList by lazy {
@@ -52,7 +54,9 @@ object HomeTopCornerEntranceHooker : DouyinBaseHooker() {
             } else {
                 null
             }
-        )
+        ).takeIf {
+            it.isNotEmpty()
+        }
     }
 
     override fun onHook() {
@@ -85,13 +89,15 @@ object HomeTopCornerEntranceHooker : DouyinBaseHooker() {
                 return@intercept null
             }
 
-            val removed = rightEntrances.removeIf { entrance ->
-                entrance.getFieldOrNull<String>(
-                    douyin.topCornerEntranceData.entranceId
-                ) in blockRightEntranceList
-            }
-            if (!removed) {
-                YLog.warn("$TAG: no blocked right-corner entrances")
+            blockRightEntranceList?.let {
+                val removed = rightEntrances.removeIf { entrance ->
+                    entrance.getFieldOrNull<String>(
+                        douyin.topCornerEntranceData.entranceId
+                    ) in it
+                }
+                if (!removed) {
+                    YLog.warn("$TAG: no blocked right-corner entrances removed! original: $rightEntrances, to remove: $it")
+                }
             }
 
             rightEntrances
@@ -116,19 +122,22 @@ object HomeTopCornerEntranceHooker : DouyinBaseHooker() {
                 return@intercept null
             }
 
-            val removed = leftEntrances.removeIf { entrance ->
-                entrance.getFieldOrNull<String>(
-                    douyin.topCornerEntranceData.entranceId
-                ) in blockLeftEntranceList
-            }
-            if (!removed) {
-                YLog.warn("$TAG: no blocked left-corner entrances")
-            } else {
-                // Host caches the list after `proceed`, and replaces it with the modified one
-                douyin.topCornerEntranceDataSource.selfClass?.setStaticField(
-                    douyin.topCornerEntranceDataSource.leftEntranceList,
-                    leftEntrances
-                )
+            blockLeftEntranceList?.let { toRemove ->
+                val removed = leftEntrances.removeIf { entrance ->
+                    entrance.getFieldOrNull<String>(
+                        douyin.topCornerEntranceData.entranceId
+                    ) in toRemove
+                }
+                if (!removed) {
+                    YLog.warn("$TAG: no blocked left-corner entrances removed! original: $leftEntrances, to remove: $toRemove")
+                } else {
+                    YLog.info("$TAG: replace cached left-corner entrances with $leftEntrances")
+                    // Host caches the list after `proceed`, and replaces it with the modified one
+                    douyin.topCornerEntranceDataSource.selfClass?.setStaticField(
+                        douyin.topCornerEntranceDataSource.leftEntranceList,
+                        leftEntrances
+                    )
+                }
             }
 
             leftEntrances

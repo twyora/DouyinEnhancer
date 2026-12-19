@@ -13,9 +13,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 object ListenAwemeFilterHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.feed.bypassListenAwemeRestriction.value) {
             YLog.info("$TAG: bypass listen aweme restriction is disabled, skipping hook")
@@ -39,14 +36,15 @@ object ListenAwemeFilterHooker : DouyinBaseHooker() {
                 return@intercept result
             }
 
-            if (verbose) {
-                val awemeId = args.firstOrNull {
-                    douyin.aweme.selfClass?.isInstance(it) == true
-                }?.getFieldOrNull<String>(
-                    douyin.aweme.aid
-                )
-                YLog.debug("$TAG: bypassing listen aweme filter for aweme id: $awemeId")
-            }
+            YLog.debug(
+                "$TAG: bypassing listen aweme filter for aweme id: ${
+                    args.firstOrNull {
+                        douyin.aweme.selfClass?.isInstance(it) == true
+                    }?.getFieldOrNull<String>(
+                        douyin.aweme.aid
+                    )
+                }"
+            )
             true
         }.apply {
             onCallbackFailure { _, throwable ->

@@ -13,9 +13,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
 object FeedVideoHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.save.feedVideoRemoveWatermark.value) {
             YLog.info("$TAG: remove watermark is disabled, skipping hook")
@@ -47,9 +44,7 @@ object FeedVideoHooker : DouyinBaseHooker() {
             )?.invokeMethod(
                 douyin.video.getPlayAddr()
             )?.also {
-                if (verbose) {
-                    YLog.debug("$TAG: play addr present, override result with play addr")
-                }
+                YLog.info("$TAG: play addr present, override result with play addr")
             } ?: proceed()
         }.apply {
             onCallbackFailure { _, throwable ->

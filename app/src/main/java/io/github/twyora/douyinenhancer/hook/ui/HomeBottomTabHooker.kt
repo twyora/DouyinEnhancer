@@ -27,18 +27,22 @@ object HomeBottomTabHooker : DouyinBaseHooker() {
             it.first
         }.map {
             it.second
-        }.toSet()
+        }.toSet().takeIf {
+            it.isNotEmpty()
+        }
     }
 
     private val pruneBottomTabIds: HookChain.() -> Any? = pruneBottom@{
-        proceed<MutableList<*>>()?.apply {
-            removeIf {
-                it in tabIdsToRemove
-            }
-        } ?: run {
-            YLog.error("$TAG: bottom tab ids is not a mutable list")
+        val result = proceed<MutableList<*>>() ?: run {
+            YLog.error("$TAG: original bottom tab ids is null")
             return@pruneBottom null
         }
+
+        tabIdsToRemove?.let {
+            result.removeAll(it)
+        }
+
+        result
     }
 
     override fun onHook() {

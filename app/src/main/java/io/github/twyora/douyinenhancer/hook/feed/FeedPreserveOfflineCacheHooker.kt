@@ -37,6 +37,7 @@ object FeedPreserveOfflineCacheHooker : DouyinBaseHooker() {
             douyin.safetyControlManager.requestVideoSafetyCheck()
         ).intercept {
             val safetyCheckResponse = proceed<Any?>()
+            YLog.debug("$TAG: safety check response: $safetyCheckResponse")
 
             val scene = args.firstNotNullOfOrNull {
                 it as? String

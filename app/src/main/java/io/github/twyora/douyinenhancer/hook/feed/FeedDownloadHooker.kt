@@ -20,9 +20,6 @@ import io.github.twyora.douyinenhancer.utils.Reflect.setFieldQuietly
 object FeedDownloadHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.save.feedDownloadBypass.value) {
             YLog.info("$TAG: bypass feed download is disabled, skipping hook")
@@ -70,9 +67,7 @@ object FeedDownloadHooker : DouyinBaseHooker() {
             )
 
             if (actionStatus != normalStatus) {
-                if (verbose) {
-                    YLog.debug("$TAG: forcing action status from $actionStatus to $normalStatus to allow download")
-                }
+                YLog.info("$TAG: forcing action status from $actionStatus to $normalStatus to allow download")
                 actionCheckResult.setField(
                     douyin.actionCheckResult.actionStatus,
                     normalStatus
@@ -103,15 +98,11 @@ object FeedDownloadHooker : DouyinBaseHooker() {
             val downloadStatus = aweme.invokeMethod<Int>(
                 douyin.aweme.getDownloadStatus()
             )?.also {
-                if (verbose) {
-                    YLog.debug("$TAG: aweme download status: $it")
-                }
+                YLog.debug("$TAG: aweme download status: $it")
             }
 
             if (downloadStatus != 0) {
-                if (verbose) {
-                    YLog.debug("$TAG: resetting aweme download status from $downloadStatus to 0 to allow download")
-                }
+                YLog.info("$TAG: resetting aweme download status from $downloadStatus to 0 to allow download")
                 aweme.getField(
                     douyin.aweme.status
                 )?.setField(
@@ -138,9 +129,7 @@ object FeedDownloadHooker : DouyinBaseHooker() {
             val itemId = args.firstNotNullOfOrNull {
                 it as? String
             }
-            if (verbose) {
-                YLog.debug("$TAG: privacy video download status query aweme id: $itemId")
-            }
+            YLog.info("$TAG: privacy video download status query aweme id: $itemId")
 
             val response = douyin.sharePrivacyVideoApi.privacyVideoResponse.selfClass?.createInstance()?.apply {
                 setFieldQuietly(

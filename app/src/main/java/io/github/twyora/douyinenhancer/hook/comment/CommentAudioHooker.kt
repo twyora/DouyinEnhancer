@@ -25,9 +25,6 @@ import org.json.JSONObject
 object CommentAudioHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
-    private val verbose
-        get() = !ConfigManager.module.verboseDisabled.value
-
     override fun onHook() {
         if (!ConfigManager.save.downloadCommentAudio.value) {
             YLog.info("$TAG: download comment audio is disabled, skipping hook")
@@ -73,13 +70,10 @@ object CommentAudioHooker : DouyinBaseHooker() {
                 douyin.commentActionParams.comment
             )?.getField(
                 douyin.comment.commentAudio
-            )?.also {
-                if (verbose) {
-                    YLog.debug("$TAG: comment contains audio, showing save image button")
-                }
-            }
+            )
 
             if (commentAudio != null) {
+                YLog.info("$TAG: comment contains audio, showing save image button")
                 true
             } else {
                 proceed()
@@ -104,6 +98,7 @@ object CommentAudioHooker : DouyinBaseHooker() {
                 YLog.error("$TAG: white list is null")
                 return@intercept null
             }
+            YLog.debug("$TAG: long press white list: $whiteList")
             if (whiteList.contains("save_image")) {
                 return@intercept whiteList
             }
@@ -114,11 +109,8 @@ object CommentAudioHooker : DouyinBaseHooker() {
                 douyin.commentActionParams.comment
             )?.getField(
                 douyin.comment.commentAudio
-            )?.also {
-                if (verbose) {
-                    YLog.debug("$TAG: comment contains audio, added \"save_image\" to white list")
-                }
-            }?.let {
+            )?.let {
+                YLog.info("$TAG: comment contains audio, added \"save_image\" to white list")
                 whiteList.add("save_image")
             }
 
@@ -151,7 +143,12 @@ object CommentAudioHooker : DouyinBaseHooker() {
                 douyin.comment.commentAudio
             )?.getField<String>(
                 douyin.commentAudioStruct.content
-            ) ?: return@intercept proceed()
+            ) ?: run {
+                YLog.error("$TAG: comment audio content is null")
+                return@intercept proceed()
+            }
+
+            YLog.debug("$TAG: comment audio content: $commentAudioContent")
 
             val commentAudioJson = runCatching {
                 JSONObject(commentAudioContent)
@@ -172,13 +169,14 @@ object CommentAudioHooker : DouyinBaseHooker() {
             ).filter {
                 !it.isNullOrBlank()
             }.ifEmpty {
-                YLog.error("$TAG: no valid audio URL found in comment audio content, cannot inject")
+                YLog.error("$TAG: no valid audio URL found in comment audio content")
                 return@intercept proceed()
             }
 
-            injectAudioUrl(comment, audioUrls)
-            if (verbose) {
-                YLog.debug("$TAG: injected ${audioUrls.size} audio URL(s) into comment")
+            injectAudioUrl(comment, audioUrls).onFailure {
+                YLog.error("$TAG: failed to inject audio URLs $audioUrls into comment", it)
+            }.onSuccess {
+                YLog.info("$TAG: injected audio URLs $audioUrls into comment")
             }
 
             proceed(arrayOf(0))
@@ -211,6 +209,7 @@ object CommentAudioHooker : DouyinBaseHooker() {
                 return@intercept proceed()
             }
             val ftypeInfo = MimeTypeDetector.default.detect(sourcePath).getOrThrow()
+            YLog.debug("$TAG: source file type info: $ftypeInfo")
 
             val dlUrl = downloadInfo.getField<String>(
                 douyin.downloadInfo.url
@@ -223,7 +222,7 @@ object CommentAudioHooker : DouyinBaseHooker() {
                 return@intercept proceed()
             }
 
-            YLog.info("$TAG: detected audio file, MIME type: ${ftypeInfo.mimeType}")
+            YLog.info("$TAG: detected audio file, type info: $ftypeInfo")
 
             val context = instance.getField(
                 douyin.commentImageSaveDownloadListener.listenerProviderParam
@@ -237,9 +236,7 @@ object CommentAudioHooker : DouyinBaseHooker() {
             val targetFileName = "audio_${
                 (dlUrl + System.currentTimeMillis().toString()).md5Hex()
             }${ftypeInfo.dotExtensions?.firstOrNull() ?: ".mp3"}".also {
-                if (verbose) {
-                    YLog.debug("$TAG: audio file name: $it")
-                }
+                YLog.info("$TAG: audio file name: $it")
             }
             val targetUri = douyin.ugFileUtils.selfClass?.invokeStaticMethod<Uri>(
                 douyin.ugFileUtils.getAudioUri(),
@@ -287,7 +284,11 @@ object CommentAudioHooker : DouyinBaseHooker() {
         }
     }
 
-    private fun injectAudioUrl(comment: Any, audioUrls: List<String>): Boolean {
+    private fun injectAudioUrl(comment: Any, audioUrls: List<String>) = runCatching {
+        require(douyin.comment.selfClass?.isInstance(comment) == true) {
+            "not a comment object"
+        }
+
         val existingImageUrlList = comment.getField<List<*>>(
             douyin.comment.imageList
         )
@@ -316,13 +317,13 @@ object CommentAudioHooker : DouyinBaseHooker() {
             newImageUrlModel
         } else {
             existingImageUrlModel
-        } ?: return false
+        }
 
-        imageUrlModel.setField(
+        requireNotNull(imageUrlModel) {
+            "imageUrlModel is null"
+        }.setField(
             douyin.urlModel.urlList,
             audioUrls
         )
-
-        return true
     }
 }
