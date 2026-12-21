@@ -42,7 +42,7 @@ jobs:
           cd "$MIRROR_DIR"
           # Drop every Markdown file currently in the mirror so the copy below is
           # the single source of truth (keeps renames/removals consistent).
-          find . -name .git -prune -o -type f -name '*.md' -delete
+          find . -name .git -prune -o -type f -name '*.md' -exec rm -f {} +
           # Copy all Markdown files from the source checkout, preserving paths.
           rsync -a --exclude='.git/' --include='*/' --include='*.md' --exclude='*' \
             "$GITHUB_WORKSPACE/" "$MIRROR_DIR/"
