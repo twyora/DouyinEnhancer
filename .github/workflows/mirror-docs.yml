@@ -1,0 +1,58 @@
+name: Mirror docs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '**/*.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-docs
+  cancel-in-progress: false
+
+jobs:
+  mirror-docs:
+    runs-on: ubuntu-latest
+    env:
+      SRC_REPO: ${{ github.repository }}
+      DST_REPO: Xposed-Modules-Repo/io.github.twyora.douyinenhancer
+    steps:
+      - name: Checkout source repository
+        uses: actions/checkout@v6
+        with:
+          # Always sync from main. The push trigger already filters to main;
+          # pinning the ref here makes manual dispatch ignore the branch chosen
+          # in the UI so docs are never mirrored from an unexpected branch.
+          ref: main
+
+      - name: Sync Markdown to mirror repository
+        env:
+          GH_TOKEN: ${{ secrets.MIRROR_RELEASE_TOKEN }} # Token with write permission for destination repo
+        run: |
+          set -euo pipefail
+          MIRROR_DIR="$RUNNER_TEMP/mirror"
+
+          gh auth setup-git
+          gh repo clone "$DST_REPO" "$MIRROR_DIR" -- --depth 1
+
+          cd "$MIRROR_DIR"
+          # Drop every Markdown file currently in the mirror so the copy below is
+          # the single source of truth (keeps renames/removals consistent).
+          find . -name .git -prune -o -type f -name '*.md' -delete
+          # Copy all Markdown files from the source checkout, preserving paths.
+          rsync -a --exclude='.git/' --include='*/' --include='*.md' --exclude='*' \
+            "$GITHUB_WORKSPACE/" "$MIRROR_DIR/"
+
+          git add --all
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -m "docs: sync Markdown from ${SRC_REPO}"
+            git push
+          else
+            echo "No Markdown changes to mirror"
+          fi
