@@ -25,6 +25,12 @@
 
         <SwitchPreference
             android:defaultValue="false"
+            android:key="download_chat_audio"
+            android:summary="@string/pref_chat_audio_summary"
+            android:title="@string/pref_chat_audio_title" />
+
+        <SwitchPreference
+            android:defaultValue="false"
             android:key="feed_video_remove_watermark"
             android:summary="@string/pref_feed_video_remove_watermark_summary"
             android:title="@string/pref_feed_video_remove_watermark_title" />
@@ -70,6 +76,12 @@
             android:key="block_feed_auto_replay"
             android:summary="@string/pref_feed_block_auto_replay_summary"
             android:title="@string/pref_feed_block_auto_replay_title" />
+
+        <SwitchPreference
+            android:defaultValue="false"
+            android:key="feed_auto_play_on_startup"
+            android:summary="@string/pref_feed_auto_play_on_startup_summary"
+            android:title="@string/pref_feed_auto_play_on_startup_title" />
 
         <SwitchPreference
             android:defaultValue="false"

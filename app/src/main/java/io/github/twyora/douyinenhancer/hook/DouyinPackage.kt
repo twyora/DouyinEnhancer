@@ -71,6 +71,8 @@ val Configs.Method.Parameters.valuesListOrNull
         null
     }
 
+private fun Configs.Method.toReflectMethod() = Method(nameOrNull, parameters.valuesList)
+
 class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     private val hookInfo: Configs.HookInfo = run {
         val (result, time) = measureTimedValue {
@@ -174,6 +176,46 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val shareLinkHelper = ShareLinkHelperModule(hookInfo.shareLinkHelper, classLoader)
     val safetyControlManager = SafetyControlManagerModule(hookInfo.safetyControlManager, classLoader)
     val offlineKevaUtils = OfflineKevaUtilsModule(hookInfo.offlineKevaUtils, classLoader)
+    val chatLongPressMenu = ChatLongPressMenuModule(hookInfo.chatLongPressMenu, classLoader)
+    val chatAudio = ChatAudioModule(hookInfo.chatAudio, classLoader)
+    val feedAutoPlayBridge = FeedAutoPlayBridgeModule(hookInfo.feedAutoPlayBridge, classLoader)
+
+    class ChatLongPressMenuModule internal constructor(private val configs: Configs.ChatLongPressMenu, classLoader: ClassLoader) {
+        val selfClass by weak { configs.class_.nameOrNull?.toClass(classLoader) }
+        val message get() = Field(configs.message.nameOrNull)
+        val layout get() = Field(configs.layout.nameOrNull)
+        val buttonCount get() = Field(configs.buttonCount.nameOrNull)
+
+        fun calculateWidth() = configs.calculateWidth.toReflectMethod()
+
+        fun getButtonGroup() = configs.getButtonGroup.toReflectMethod()
+
+        fun getPopup() = configs.getPopup.toReflectMethod()
+    }
+
+    class ChatAudioModule internal constructor(private val configs: Configs.ChatAudio, classLoader: ClassLoader) {
+        val selfClass by weak { configs.class_.nameOrNull?.toClass(classLoader) }
+        val parser by weak { configs.parser.nameOrNull?.toClass(classLoader) }
+        val downloader by weak { configs.downloader.nameOrNull?.toClass(classLoader) }
+
+        fun localFile() = configs.localFile.toReflectMethod()
+
+        fun isAvailable() = configs.isAvailable.toReflectMethod()
+
+        fun audioContent() = configs.audioContent.toReflectMethod()
+
+        fun downloaderInstance() = configs.getDownloader.toReflectMethod()
+
+        fun preDownload() = configs.preDownload.toReflectMethod()
+    }
+
+    class FeedAutoPlayBridgeModule internal constructor(private val configs: Configs.FeedAutoPlayBridge, classLoader: ClassLoader) {
+        val selfClass by weak { configs.class_.nameOrNull?.toClass(classLoader) }
+
+        fun isEnabled() = configs.isEnabled.toReflectMethod()
+
+        fun toggle() = configs.toggle.toReflectMethod()
+    }
 
     class CommentImageStructModule internal constructor(
         private val configs: Configs.CommentImageStruct,
@@ -1773,6 +1815,19 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
             }
 
             DexKitBridge.create(context.applicationInfo.sourceDir).use { bridge ->
+                runCatching {
+                    chatLongPressMenu = bridge.resolveChatLongPressMenu()
+                    chatAudio = bridge.resolveChatAudio()
+                }.onFailure {
+                    YLog.error(populateFailedMsg.format(TAG, "chat audio"), it)
+                }
+
+                runCatching {
+                    feedAutoPlayBridge = bridge.resolveFeedAutoPlayBridge()
+                }.onFailure {
+                    YLog.error(populateFailedMsg.format(TAG, Configs.FeedAutoPlayBridge.getDescriptor().name), it)
+                }
+
                 commentImageStruct = commentImageStruct {
                     runCatching {
                         val commentImageStructClassData = bridge.getClassData("com.ss.android.ugc.aweme.comment.model.CommentImageStruct")

@@ -12,6 +12,12 @@
     <string name="pref_comment_emoji_summary">Remove comment emoji save restrictions</string>
     <string name="pref_comment_audio_title">Download Comment Audio</string>
     <string name="pref_comment_audio_summary">Save to Music/douyin/audio directory</string>
+    <string name="pref_chat_audio_title">Download Chat Voice Messages</string>
+    <string name="pref_chat_audio_summary">Long-press to save to Music/douyin/audio</string>
+    <string name="chat_audio_download">Download</string>
+    <string name="chat_audio_saved">Voice message saved to Music/douyin/audio</string>
+    <string name="chat_audio_unavailable">Audio unavailable. Play the message and try again.</string>
+    <string name="chat_audio_save_failed">Could not save audio. Check storage access and free space.</string>
     <string name="pref_feed_video_remove_watermark_title">Save Feed Videos Without Watermark</string>
     <string name="pref_feed_video_remove_watermark_summary">Uses the playback stream instead of the watermarked download-specific version</string>
     <string name="pref_feed_download_bypass_title">Allow Saving Restricted Feed</string>
@@ -43,6 +49,8 @@
     <string name="pref_feed_purify_share_link_summary">Keep only the link text when copying share links</string>
     <string name="pref_feed_block_auto_replay_title">Block Auto Replay</string>
     <string name="pref_feed_block_auto_replay_summary">Pause video once playback completes</string>
+    <string name="pref_feed_auto_play_on_startup_title">Enable Auto-Play on Startup</string>
+    <string name="pref_feed_auto_play_on_startup_summary">Auto-play on cold starts. Disables Block Auto Replay.</string>
     <string name="pref_feed_block_resume_playback_title">Block Resume Playback</string>
     <string name="pref_feed_block_resume_playback_summary">Prevent automatic video resumption when returning to the foreground</string>
     <string name="pref_feed_keep_inherited_speed_title">Keep Playback Speed</string>

@@ -13,6 +13,12 @@
     <string name="pref_comment_emoji_summary">解除评论区表情保存限制</string>
     <string name="pref_comment_audio_title">下载评论语音</string>
     <string name="pref_comment_audio_summary">保存至 Music/douyin/audio 目录</string>
+    <string name="pref_chat_audio_title">下载聊天语音</string>
+    <string name="pref_chat_audio_summary">长按语音可下载至 Music/douyin/audio</string>
+    <string name="chat_audio_download">下载</string>
+    <string name="chat_audio_saved">语音已保存至 Music/douyin/audio</string>
+    <string name="chat_audio_unavailable">语音尚未就绪，请播放后重试</string>
+    <string name="chat_audio_save_failed">语音保存失败，请检查存储权限和剩余空间</string>
     <string name="pref_feed_video_remove_watermark_title">保存无水印视频</string>
     <string name="pref_feed_video_remove_watermark_summary">保存播放版视频而非特供版水印视频</string>
     <string name="pref_feed_download_bypass_title">允许保存限制内容</string>
@@ -44,6 +50,8 @@
     <string name="pref_feed_purify_share_link_summary">复制分享链接时仅保留链接文本</string>
     <string name="pref_feed_block_auto_replay_title">阻止自动重播</string>
     <string name="pref_feed_block_auto_replay_summary">在视频播放完毕之后自动暂停视频</string>
+    <string name="pref_feed_auto_play_on_startup_title">启动时开启自动连播</string>
+    <string name="pref_feed_auto_play_on_startup_summary">冷启动时连播，与“阻止自动重播”互斥</string>
     <string name="pref_feed_block_resume_playback_title">阻止恢复播放</string>
     <string name="pref_feed_block_resume_playback_summary">返回前台时不主动恢复视频播放</string>
     <string name="pref_feed_keep_inherited_speed_title">保留播放倍速</string>

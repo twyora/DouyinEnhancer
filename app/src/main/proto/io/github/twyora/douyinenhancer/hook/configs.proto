@@ -548,6 +548,33 @@ message OfflineKevaUtils {
   optional Method get_cache_count = 2;
 }
 
+message ChatLongPressMenu {
+  optional Class class = 1;
+  optional Method calculate_width = 2;
+  optional Method get_button_group = 3;
+  optional Method get_popup = 4;
+  optional Field message = 5;
+  optional Field layout = 6;
+  optional Field button_count = 7;
+}
+
+message ChatAudio {
+  optional Class class = 1;
+  optional Method local_file = 2;
+  optional Method is_available = 3;
+  optional Class parser = 4;
+  optional Method audio_content = 5;
+  optional Class downloader = 6;
+  optional Method get_downloader = 7;
+  optional Method pre_download = 8;
+}
+
+message FeedAutoPlayBridge {
+  optional Class class = 1;
+  optional Method is_enabled = 2;
+  optional Method toggle = 3;
+}
+
 message HookInfo {
   uint64 last_update_time = 1;
   uint32 module_version_code = 2;
@@ -627,6 +654,9 @@ message HookInfo {
   optional ShareLinkHelper share_link_helper = 87;
   optional SafetyControlManager safety_control_manager = 88;
   optional OfflineKevaUtils offline_keva_utils = 89;
+  optional ChatLongPressMenu chat_long_press_menu = 90;
+  optional ChatAudio chat_audio = 91;
+  optional FeedAutoPlayBridge feed_auto_play_bridge = 92;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65;
 }

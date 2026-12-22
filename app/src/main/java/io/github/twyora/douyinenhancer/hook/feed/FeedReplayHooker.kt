@@ -16,7 +16,7 @@ object FeedReplayHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
     override fun onHook() {
-        if (!ConfigManager.feed.blockAutoReplay.value) {
+        if (!ConfigManager.feed.blockAutoReplay.value || ConfigManager.feed.autoPlayOnStartup.value) {
             YLog.info("$TAG: block auto replay is disabled, skipping hook")
             return
         }

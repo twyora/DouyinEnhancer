@@ -68,7 +68,8 @@ class SettingsContentViewModel : ViewModel() {
             preserveOfflineCache.observe(),
             offlineCacheCountLimit.observe().map {
                 it > 0
-            }
+            },
+            downloadChatAudio.observe()
         ) { values ->
             SettingsContentSaveConfig(
                 purifyCommentImage = values[0],
@@ -79,12 +80,14 @@ class SettingsContentViewModel : ViewModel() {
                 bypassVideoDownload = values[5],
                 unfilterTodayPubDownload = values[6],
                 preserveOfflineCache = values[7],
-                unlimitedOfflineCacheCount = values[8]
+                unlimitedOfflineCacheCount = values[8],
+                downloadChatAudio = values[9]
             )
         }
     }
 
     private val feedState = with(ConfigManager.feed) {
+        resolvePlaybackConflict()
         combine(
             interceptDoubleTapDigg.observe(),
             doubleTapOpenComment.observe(),
@@ -95,7 +98,8 @@ class SettingsContentViewModel : ViewModel() {
             purifyShareLink.observe(),
             blockAutoReplay.observe(),
             blockResumePlayback.observe(),
-            keepInheritedSpeed.observe()
+            keepInheritedSpeed.observe(),
+            autoPlayOnStartup.observe()
         ) { values ->
             SettingsContentFeedConfig(
                 disableDoubleTapDigg = values[0],
@@ -105,9 +109,10 @@ class SettingsContentViewModel : ViewModel() {
                 forceProgressSeekBarVisible = values[4],
                 forceDescTimeVisible = values[5],
                 purifyShareLink = values[6],
-                blockAutoReplay = values[7],
+                blockAutoReplay = values[7] && !values[10],
                 blockAutoResumePlayback = values[8],
-                keepInheritedSpeed = values[9]
+                keepInheritedSpeed = values[9],
+                autoPlayOnStartup = values[10]
             )
         }
     }
@@ -157,6 +162,7 @@ class SettingsContentViewModel : ViewModel() {
                     purifyCommentImage = purifyCommentImage.defValue,
                     unlockCommentEmoji = unlockCommentEmoji.defValue,
                     downloadCommentAudio = downloadCommentAudio.defValue,
+                    downloadChatAudio = downloadChatAudio.defValue,
                     removeVideoWatermark = feedVideoRemoveWatermark.defValue,
                     bypassVideoDownload = feedDownloadBypass.defValue,
                     removeMultiImageWatermark = feedMultiImageRemoveWatermark.defValue,
@@ -175,6 +181,7 @@ class SettingsContentViewModel : ViewModel() {
                     forceDescTimeVisible = forceDescTimeVisible.defValue,
                     purifyShareLink = purifyShareLink.defValue,
                     blockAutoReplay = blockAutoReplay.defValue,
+                    autoPlayOnStartup = autoPlayOnStartup.defValue,
                     blockAutoResumePlayback = blockResumePlayback.defValue,
                     keepInheritedSpeed = keepInheritedSpeed.defValue
                 )
@@ -263,6 +270,7 @@ class SettingsContentViewModel : ViewModel() {
                 importedSettings.close()
             }
         }
+        ConfigManager.feed.resolvePlaybackConflict()
         ConfigManager.misc.hiddenFeatureEnabled.value = snapshotHiddenFeature
     }
 
@@ -307,6 +315,7 @@ class SettingsContentViewModel : ViewModel() {
             live.clear()
             live.putAll(importedMap)
         }
+        ConfigManager.feed.resolvePlaybackConflict()
         ConfigManager.misc.hiddenFeatureEnabled.value = snapshotHiddenFeature
     }
 
@@ -375,6 +384,10 @@ class SettingsContentViewModel : ViewModel() {
         ConfigManager.save.downloadCommentAudio.value = enable
     }
 
+    fun setDownloadChatAudio(enable: Boolean) {
+        ConfigManager.save.downloadChatAudio.value = enable
+    }
+
     fun setRemoveVideoWatermark(enable: Boolean) {
         ConfigManager.save.feedVideoRemoveWatermark.value = enable
     }
@@ -416,7 +429,11 @@ class SettingsContentViewModel : ViewModel() {
     }
 
     fun setBlockAutoReplay(enable: Boolean) {
-        ConfigManager.feed.blockAutoReplay.value = enable
+        ConfigManager.feed.setBlockAutoReplay(enable)
+    }
+
+    fun setAutoPlayOnStartup(enable: Boolean) {
+        ConfigManager.feed.setAutoPlayOnStartup(enable)
     }
 
     fun setBlockResumePlayback(enable: Boolean) {

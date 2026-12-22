@@ -7,6 +7,7 @@ class SettingsContentSaveActions(
     val onPurifyCommentImageChange: (Boolean) -> Unit,
     val onUnlockCommentEmojiChange: (Boolean) -> Unit,
     val onDownloadCommentAudioChange: (Boolean) -> Unit,
+    val onDownloadChatAudioChange: (Boolean) -> Unit,
     val onRemoveVideoWatermarkChange: (Boolean) -> Unit,
     val onBypassVideoDownloadChange: (Boolean) -> Unit,
     val onRemoveMultiImageWatermarkChange: (Boolean) -> Unit,
@@ -26,6 +27,7 @@ class SettingsContentFeedActions(
     val onForceDescTimeVisibleChange: (Boolean) -> Unit,
     val onPurifyShareLinkChange: (Boolean) -> Unit,
     val onBlockAutoReplayChange: (Boolean) -> Unit,
+    val onAutoPlayOnStartupChange: (Boolean) -> Unit,
     val onBlockResumePlaybackChange: (Boolean) -> Unit,
     val onKeepInheritedSpeedChange: (Boolean) -> Unit
 )

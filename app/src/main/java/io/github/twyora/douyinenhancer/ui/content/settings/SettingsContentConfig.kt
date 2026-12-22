@@ -4,6 +4,7 @@ data class SettingsContentSaveConfig(
     val purifyCommentImage: Boolean,
     val unlockCommentEmoji: Boolean,
     val downloadCommentAudio: Boolean,
+    val downloadChatAudio: Boolean,
     val removeVideoWatermark: Boolean,
     val bypassVideoDownload: Boolean,
     val removeMultiImageWatermark: Boolean,
@@ -21,6 +22,7 @@ data class SettingsContentFeedConfig(
     val forceDescTimeVisible: Boolean,
     val purifyShareLink: Boolean,
     val blockAutoReplay: Boolean,
+    val autoPlayOnStartup: Boolean,
     val blockAutoResumePlayback: Boolean,
     val keepInheritedSpeed: Boolean
 )

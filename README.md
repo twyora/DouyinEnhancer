@@ -29,11 +29,13 @@ A small Xposed module that adds quality-of-life features to Douyin
 - ~~Video filtering~~ Recommended feed filtering
 - Save playing content to album
 - Save audio comments from comment section
+- Save voice messages from the chat long-press menu
 - Bypass Listen Aweme mode copyright restrictions
 - Disable double-tap to like in feed
 - Open comment panel by double-tap in feed
 - Keep danmaku visible when entering clean mode
 - Automatically pause video on playback completion
+- Enable native feed auto-play on startup
 - Block auto video resumption on foreground return
 - Block specific playback‑page components
 - Selectively removing some navigation items from the top or bottom bar

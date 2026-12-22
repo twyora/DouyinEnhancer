@@ -615,6 +615,9 @@ class MainActivity : ComponentActivity() {
                 onDownloadCommentAudioChange = {
                     vm.setDownloadCommentAudio(it)
                 },
+                onDownloadChatAudioChange = {
+                    vm.setDownloadChatAudio(it)
+                },
                 onRemoveVideoWatermarkChange = {
                     vm.setRemoveVideoWatermark(it)
                 },
@@ -663,6 +666,9 @@ class MainActivity : ComponentActivity() {
                 },
                 onBlockAutoReplayChange = {
                     vm.setBlockAutoReplay(it)
+                },
+                onAutoPlayOnStartupChange = {
+                    vm.setAutoPlayOnStartup(it)
                 },
                 onBlockResumePlaybackChange = {
                     vm.setBlockResumePlayback(it)

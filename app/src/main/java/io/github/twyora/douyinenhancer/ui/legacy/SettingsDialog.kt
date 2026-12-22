@@ -24,6 +24,7 @@ import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.config.kvstorage.FastKVStorage
 import io.github.twyora.douyinenhancer.config.kvstorage.decodeAsKVMap
 import io.github.twyora.douyinenhancer.config.kvstorage.encodeToKVBytes
+import io.github.twyora.douyinenhancer.config.provider.FeedConfigProvider
 import io.github.twyora.douyinenhancer.config.provider.ModuleConfigProvider
 import io.github.twyora.douyinenhancer.constant.HookInfoFiles
 import io.github.twyora.douyinenhancer.constant.IKVStorages
@@ -91,6 +92,21 @@ class SettingsDialog(context: Context) :
             )
             preferenceManager.setFieldQuietly(Field("mEditor"), null)
             addPreferencesFromResource(R.xml.prefs_setting)
+
+            val autoPlay = findPreference(FeedConfigProvider.FEED_AUTO_PLAY_ON_STARTUP) as? SwitchPreference
+            val blockReplay = findPreference(FeedConfigProvider.FEED_BLOCK_AUTO_REPLAY) as? SwitchPreference
+            if (autoPlay != null && blockReplay != null) {
+                if (autoPlay.isChecked && blockReplay.isChecked) blockReplay.isChecked = false
+                val listener = Preference.OnPreferenceChangeListener { changed, enabled ->
+                    if (enabled == true) {
+                        val other = if (changed === autoPlay) blockReplay else autoPlay
+                        other.isChecked = false
+                    }
+                    true
+                }
+                autoPlay.onPreferenceChangeListener = listener
+                blockReplay.onPreferenceChangeListener = listener
+            }
 
             if (!ConfigManager.misc.hiddenFeatureEnabled.value) {
                 val miscCategory = findPreference("pref_category_misc") as? PreferenceCategory
@@ -363,6 +379,7 @@ class SettingsDialog(context: Context) :
                                         live.clear()
                                         live.putAll(importedMap)
                                     }
+                                    ConfigManager.feed.resolvePlaybackConflict()
                                     ConfigManager.misc.hiddenFeatureEnabled.value = snapshotHiddenFeature
                                 }.onFailure {
                                     context.toast(
