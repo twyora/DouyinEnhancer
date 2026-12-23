@@ -43,6 +43,8 @@
     <string name="pref_feed_purify_share_link_summary">Keep only the link text when copying share links</string>
     <string name="pref_feed_block_auto_replay_title">Block Auto Replay</string>
     <string name="pref_feed_block_auto_replay_summary">Pause video once playback completes</string>
+    <string name="pref_feed_auto_play_on_startup_title">Enable Auto-Play on Startup</string>
+    <string name="pref_feed_auto_play_on_startup_summary">Turn on auto-play once when Douyin starts</string>
     <string name="pref_feed_block_resume_playback_title">Block Resume Playback</string>
     <string name="pref_feed_block_resume_playback_summary">Prevent automatic video resumption when returning to the foreground</string>
     <string name="pref_feed_keep_inherited_speed_title">Keep Playback Speed</string>

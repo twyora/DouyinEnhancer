@@ -95,7 +95,8 @@ class SettingsContentViewModel : ViewModel() {
             purifyShareLink.observe(),
             blockAutoReplay.observe(),
             blockResumePlayback.observe(),
-            keepInheritedSpeed.observe()
+            keepInheritedSpeed.observe(),
+            autoPlayOnStartup.observe()
         ) { values ->
             SettingsContentFeedConfig(
                 disableDoubleTapDigg = values[0],
@@ -107,7 +108,8 @@ class SettingsContentViewModel : ViewModel() {
                 purifyShareLink = values[6],
                 blockAutoReplay = values[7],
                 blockAutoResumePlayback = values[8],
-                keepInheritedSpeed = values[9]
+                keepInheritedSpeed = values[9],
+                autoPlayOnStartup = values[10]
             )
         }
     }
@@ -175,6 +177,7 @@ class SettingsContentViewModel : ViewModel() {
                     forceDescTimeVisible = forceDescTimeVisible.defValue,
                     purifyShareLink = purifyShareLink.defValue,
                     blockAutoReplay = blockAutoReplay.defValue,
+                    autoPlayOnStartup = autoPlayOnStartup.defValue,
                     blockAutoResumePlayback = blockResumePlayback.defValue,
                     keepInheritedSpeed = keepInheritedSpeed.defValue
                 )
@@ -417,6 +420,10 @@ class SettingsContentViewModel : ViewModel() {
 
     fun setBlockAutoReplay(enable: Boolean) {
         ConfigManager.feed.blockAutoReplay.value = enable
+    }
+
+    fun setAutoPlayOnStartup(enable: Boolean) {
+        ConfigManager.feed.autoPlayOnStartup.value = enable
     }
 
     fun setBlockResumePlayback(enable: Boolean) {

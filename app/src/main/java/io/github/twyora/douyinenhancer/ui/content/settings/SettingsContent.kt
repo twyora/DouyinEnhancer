@@ -206,6 +206,14 @@ fun SettingsContentFeedSection(
         }
 
         SwitchPreferenceItem(
+            title = stringResource(R.string.pref_feed_auto_play_on_startup_title),
+            summary = stringResource(R.string.pref_feed_auto_play_on_startup_summary),
+            checked = feedState.autoPlayOnStartup
+        ) {
+            feedActions.onAutoPlayOnStartupChange(it)
+        }
+
+        SwitchPreferenceItem(
             title = stringResource(R.string.pref_feed_block_resume_playback_title),
             summary = stringResource(R.string.pref_feed_block_resume_playback_summary),
             checked = feedState.blockAutoResumePlayback
@@ -383,6 +391,7 @@ fun SettingsContentPreview() {
                 forceDescTimeVisible = false,
                 purifyShareLink = false,
                 blockAutoReplay = false,
+                autoPlayOnStartup = false,
                 blockAutoResumePlayback = false,
                 keepInheritedSpeed = false
             ),
@@ -411,6 +420,7 @@ fun SettingsContentPreview() {
                 onForceDescTimeVisibleChange = {},
                 onPurifyShareLinkChange = {},
                 onBlockAutoReplayChange = {},
+                onAutoPlayOnStartupChange = {},
                 onBlockResumePlaybackChange = {},
                 onKeepInheritedSpeedChange = {}
             ),

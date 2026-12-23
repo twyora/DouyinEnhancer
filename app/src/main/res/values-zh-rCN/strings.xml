@@ -44,6 +44,8 @@
     <string name="pref_feed_purify_share_link_summary">复制分享链接时仅保留链接文本</string>
     <string name="pref_feed_block_auto_replay_title">阻止自动重播</string>
     <string name="pref_feed_block_auto_replay_summary">在视频播放完毕之后自动暂停视频</string>
+    <string name="pref_feed_auto_play_on_startup_title">启动时开启自动连播</string>
+    <string name="pref_feed_auto_play_on_startup_summary">每次冷启动抖音时开启一次，之后可手动关闭</string>
     <string name="pref_feed_block_resume_playback_title">阻止恢复播放</string>
     <string name="pref_feed_block_resume_playback_summary">返回前台时不主动恢复视频播放</string>
     <string name="pref_feed_keep_inherited_speed_title">保留播放倍速</string>
