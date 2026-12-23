@@ -299,9 +299,6 @@ object CommentEmojiHooker : DouyinBaseHooker() {
             if (filePath.isNullOrEmpty()) {
                 YLog.error("$TAG: file path is null or empty")
                 return@intercept uriRet
-            } else if (!File(filePath).canRead()) {
-                YLog.error("$TAG: file $filePath is not readable")
-                return@intercept uriRet
             }
 
             val fileExt = filePath.substringAfterLast('.', "")
