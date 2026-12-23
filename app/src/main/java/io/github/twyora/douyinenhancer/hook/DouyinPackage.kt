@@ -174,6 +174,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val shareLinkHelper = ShareLinkHelperModule(hookInfo.shareLinkHelper, classLoader)
     val safetyControlManager = SafetyControlManagerModule(hookInfo.safetyControlManager, classLoader)
     val offlineKevaUtils = OfflineKevaUtilsModule(hookInfo.offlineKevaUtils, classLoader)
+    val feedAutoPlayBridge = FeedAutoPlayBridgeModule(hookInfo.feedAutoPlayBridge, classLoader)
 
     class CommentImageStructModule internal constructor(
         private val configs: Configs.CommentImageStruct,
@@ -1258,6 +1259,25 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         fun getCacheCount() = Method(
             configs.getCacheCount.nameOrNull,
             configs.getCacheCount.parameters.valuesListOrNull
+        )
+    }
+
+    class FeedAutoPlayBridgeModule internal constructor(
+        private val configs: Configs.FeedAutoPlayBridge,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun isEnabled() = Method(
+            configs.isEnabled.nameOrNull,
+            configs.isEnabled.parameters.valuesListOrNull
+        )
+
+        fun toggle() = Method(
+            configs.toggle.nameOrNull,
+            configs.toggle.parameters.valuesListOrNull
         )
     }
 
@@ -6140,6 +6160,77 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             populateFailedMsg.format(
                                 TAG,
                                 Configs.OfflineKevaUtils.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                feedAutoPlayBridge = feedAutoPlayBridge {
+                    runCatching {
+                        val autoPlayBridgeClassData = bridge.findClass {
+                            matcher {
+                                usingStrings {
+                                    add("AutoPlayKmpBridgeService_<clinit>_mainHandler", StringMatchType.Equals)
+                                }
+                            }
+                        }.singleOrNull()
+                        val isEnabledMethodData = autoPlayBridgeClassData?.let {
+                            bridge.findMethod {
+                                searchClasses = listOf(it)
+                                matcher {
+                                    modifiers = Modifier.PUBLIC or Modifier.STATIC
+                                    returnType = "boolean"
+                                    params {
+                                        add("android.content.Context")
+                                    }
+                                }
+                            }.singleOrNull()
+                        }
+                        val toggleMethodData = autoPlayBridgeClassData?.let {
+                            bridge.findMethod {
+                                searchClasses = listOf(it)
+                                matcher {
+                                    modifiers = Modifier.PUBLIC or Modifier.STATIC
+                                    returnType = "java.lang.Boolean"
+                                    params {
+                                        add("android.content.Context")
+                                    }
+                                    usingStrings {
+                                        add("normal", StringMatchType.Equals)
+                                    }
+                                }
+                            }.singleOrNull()
+                        }
+
+                        requireAllNotNullThen(
+                            autoPlayBridgeClassData,
+                            isEnabledMethodData,
+                            toggleMethodData
+                        ) { classData, isEnabledMethod, toggleMethod ->
+                            class_ = class_ {
+                                name = classData.name
+                            }
+                            isEnabled = method {
+                                name = isEnabledMethod.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(isEnabledMethod.paramTypeNames)
+                                }
+                            }
+                            toggle = method {
+                                name = toggleMethod.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(toggleMethod.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.FeedAutoPlayBridge.getDescriptor().name
                             ),
                             it
                         )

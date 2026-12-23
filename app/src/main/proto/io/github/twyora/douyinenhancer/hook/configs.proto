@@ -548,6 +548,12 @@ message OfflineKevaUtils {
   optional Method get_cache_count = 2;
 }
 
+message FeedAutoPlayBridge {
+  optional Class class = 1;
+  optional Method is_enabled = 2;
+  optional Method toggle = 3;
+}
+
 message HookInfo {
   uint64 last_update_time = 1;
   uint32 module_version_code = 2;
@@ -627,6 +633,7 @@ message HookInfo {
   optional ShareLinkHelper share_link_helper = 87;
   optional SafetyControlManager safety_control_manager = 88;
   optional OfflineKevaUtils offline_keva_utils = 89;
+  optional FeedAutoPlayBridge feed_auto_play_bridge = 90;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65;
 }
