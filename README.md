@@ -49,6 +49,7 @@ A small Xposed module that adds quality-of-life features to Douyin
 - Prevent invalidated offline posts from being removed
 - Remove the offline cache count limit
 - Toggle autoplay once after a cold start
+- Immersive bottom bar
 
 ---
 See more about future development: [PM.md](PM.md)
