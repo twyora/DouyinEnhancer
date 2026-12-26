@@ -294,6 +294,14 @@ fun SettingsContentUiSection(uiState: SettingsContentUiConfig, uiActions: Settin
         ) {
             uiActions.onKeepCleanModeChange(it)
         }
+
+        SwitchPreferenceItem(
+            title = stringResource(R.string.pref_ui_immersive_bottom_bar_title),
+            summary = stringResource(R.string.pref_ui_immersive_bottom_bar_summary),
+            checked = uiState.immersiveBottomBar
+        ) {
+            uiActions.onImmersiveBottomBarChange(it)
+        }
     }
 }
 
@@ -472,7 +480,12 @@ fun SettingsContentPreview() {
                 blockAutoResumePlayback = false,
                 keepInheritedSpeed = false
             ),
-            SettingsContentUiConfig(keepDanmakuVisible = false, hideFollowButton = false, keepCleanMode = false),
+            SettingsContentUiConfig(
+                keepDanmakuVisible = false,
+                hideFollowButton = false,
+                keepCleanMode = false,
+                immersiveBottomBar = false
+            ),
             SettingsContentModuleConfig(hiddenFeature = false, disableVerbose = false)
         ),
         actions = SettingsContentActions(
@@ -507,7 +520,8 @@ fun SettingsContentPreview() {
                 onNavigateToHomeTopCornerEntrance = {},
                 onKeepDanmakuVisibleChange = {},
                 onHideFollowButtonChange = {},
-                onKeepCleanModeChange = {}
+                onKeepCleanModeChange = {},
+                onImmersiveBottomBarChange = {}
             ),
             configActions = SettingsContentConfigActions(
                 onExportConfig = {},
