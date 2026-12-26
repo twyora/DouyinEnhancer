@@ -2,8 +2,6 @@
 
 ## In Progress
 
-- Transparent bottom bar
-
 ## TODO
 
 - [ ] Save favorited emojis to album
@@ -36,3 +34,4 @@
 - [x] Rework the module UI
 - [x] Keep Clean Mode active
 - [x] ~~Bypass download limits on time-limited moments~~ Unfilter in-today-publish save-to-album
+- [x] ~~Transparent bottom bar~~ Immersive Bottom Bar
