@@ -21,10 +21,8 @@ class RecommendedFeedFilterConfigProvider(
         configItem(BLOCK_ECOM, false, RuleGate(HiddenFeatureEnabledRule, ConfigValueMode.FORCE_DEFAULT, ConfigStateMode.HIDDEN))
     val blockGrouponLargeCard =
         configItem(BLOCK_GROUPON, false, RuleGate(HiddenFeatureEnabledRule, ConfigValueMode.FORCE_DEFAULT, ConfigStateMode.HIDDEN))
-    val blockLive =
-        configItem(BLOCK_LIVE, false, RuleGate(HiddenFeatureEnabledRule, ConfigValueMode.FORCE_DEFAULT, ConfigStateMode.HIDDEN))
-    val blockMultiImage =
-        configItem(BLOCK_MULTI_IMAGE, false, RuleGate(HiddenFeatureEnabledRule, ConfigValueMode.FORCE_DEFAULT, ConfigStateMode.HIDDEN))
+    val blockLive = configItem(BLOCK_LIVE, false)
+    val blockMultiImage = configItem(BLOCK_MULTI_IMAGE, false)
 
     val shortDurationLimit = configItem(SHORT_DURATION_LIMIT, 0)
     val longDurationLimit = configItem(LONG_DURATION_LIMIT, Int.MAX_VALUE)
