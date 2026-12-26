@@ -550,8 +550,17 @@ message OfflineKevaUtils {
 
 message FeedAutoPlayBridge {
   optional Class class = 1;
-  optional Method is_enabled = 2;
-  optional Method toggle = 3;
+  optional Method toggle = 2;
+}
+
+message AutoPlayViewModel {
+  optional Class class = 1;
+  optional Method toggle = 2;
+}
+
+message AutoPlayViewModelProvider {
+  optional Class class = 1;
+  optional Method of = 2;
 }
 
 message HookInfo {
@@ -634,6 +643,8 @@ message HookInfo {
   optional SafetyControlManager safety_control_manager = 88;
   optional OfflineKevaUtils offline_keva_utils = 89;
   optional FeedAutoPlayBridge feed_auto_play_bridge = 90;
+  optional AutoPlayViewModel auto_play_view_model = 91;
+  optional AutoPlayViewModelProvider auto_play_view_model_provider = 92;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65;
 }

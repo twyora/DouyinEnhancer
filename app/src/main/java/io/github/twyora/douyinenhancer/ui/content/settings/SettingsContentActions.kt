@@ -26,7 +26,7 @@ class SettingsContentFeedActions(
     val onForceDescTimeVisibleChange: (Boolean) -> Unit,
     val onPurifyShareLinkChange: (Boolean) -> Unit,
     val onBlockAutoReplayChange: (Boolean) -> Unit,
-    val onAutoPlayOnStartupChange: (Boolean) -> Unit,
+    val onToggleAutoPlayChange: (Boolean) -> Unit,
     val onBlockResumePlaybackChange: (Boolean) -> Unit,
     val onKeepInheritedSpeedChange: (Boolean) -> Unit
 )

@@ -74,8 +74,8 @@
         <SwitchPreference
             android:defaultValue="false"
             android:key="feed_auto_play_on_startup"
-            android:summary="@string/pref_feed_auto_play_on_startup_summary"
-            android:title="@string/pref_feed_auto_play_on_startup_title" />
+            android:summary="@string/pref_toggle_autoplay_summary"
+            android:title="@string/pref_toggle_autoplay_title" />
 
         <SwitchPreference
             android:defaultValue="false"

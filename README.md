@@ -34,7 +34,6 @@ A small Xposed module that adds quality-of-life features to Douyin
 - Open comment panel by double-tap in feed
 - Keep danmaku visible when entering clean mode
 - Automatically pause video on playback completion
-- Enable native feed auto-play on startup
 - Block auto video resumption on foreground return
 - Block specific playback‑page components
 - Selectively removing some navigation items from the top or bottom bar
@@ -47,8 +46,9 @@ A small Xposed module that adds quality-of-life features to Douyin
 - Always show feed progress bar
 - Always show description time
 - Clean share links when copying
-- Prevent invalidated offline posts from being removed.
-- Remove the offline cache count limit.
+- Prevent invalidated offline posts from being removed
+- Remove the offline cache count limit
+- Toggle autoplay once after a cold start
 
 ---
 See more about future development: [PM.md](PM.md)
