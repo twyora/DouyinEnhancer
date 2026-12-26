@@ -630,8 +630,8 @@ class MainActivity : ComponentActivity() {
                 onPreserveOfflineCacheChange = {
                     vm.setPreserveOfflineCache(it)
                 },
-                onUnlimitedOfflineCacheCountChange = {
-                    vm.setUnlimitedOfflineCacheCount(it)
+                onOfflineCacheCountLimitChange = {
+                    vm.setOfflineCacheCountLimit(it)
                 }
             )
         }

@@ -9,7 +9,7 @@ data class SettingsContentSaveConfig(
     val removeMultiImageWatermark: Boolean,
     val unfilterTodayPubDownload: Boolean,
     val preserveOfflineCache: Boolean,
-    val unlimitedOfflineCacheCount: Boolean
+    val offlineCacheCountLimit: Int
 )
 
 data class SettingsContentFeedConfig(

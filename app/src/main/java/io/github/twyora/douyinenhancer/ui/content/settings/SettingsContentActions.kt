@@ -12,7 +12,7 @@ class SettingsContentSaveActions(
     val onRemoveMultiImageWatermarkChange: (Boolean) -> Unit,
     val onUnfilterTodayPubDownloadChange: (Boolean) -> Unit,
     val onPreserveOfflineCacheChange: (Boolean) -> Unit,
-    val onUnlimitedOfflineCacheCountChange: (Boolean) -> Unit
+    val onOfflineCacheCountLimitChange: (Int) -> Unit
 )
 
 @Stable

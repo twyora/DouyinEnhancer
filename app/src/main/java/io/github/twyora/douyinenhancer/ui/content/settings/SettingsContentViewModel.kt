@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import org.erdtman.jcs.JsonCanonicalizer
 import org.json.JSONArray
@@ -58,18 +57,20 @@ class SettingsContentViewModel : ViewModel() {
 
     private val saveConfig = with(ConfigManager.save) {
         combine(
-            purifyCommentImage.observe(),
-            unlockCommentEmoji.observe(),
-            downloadCommentAudio.observe(),
-            feedVideoRemoveWatermark.observe(),
-            feedMultiImageRemoveWatermark.observe(),
-            feedDownloadBypass.observe(),
-            unfilterTodayPubDownload.observe(),
-            preserveOfflineCache.observe(),
-            offlineCacheCountLimit.observe().map {
-                it > 0
-            }
-        ) { values ->
+            combine(
+                purifyCommentImage.observe(),
+                unlockCommentEmoji.observe(),
+                downloadCommentAudio.observe(),
+                feedVideoRemoveWatermark.observe(),
+                feedMultiImageRemoveWatermark.observe(),
+                feedDownloadBypass.observe(),
+                unfilterTodayPubDownload.observe(),
+                preserveOfflineCache.observe()
+            ) { values ->
+                values
+            },
+            offlineCacheCountLimit.observe()
+        ) { values, limit ->
             SettingsContentSaveConfig(
                 purifyCommentImage = values[0],
                 unlockCommentEmoji = values[1],
@@ -79,7 +80,7 @@ class SettingsContentViewModel : ViewModel() {
                 bypassVideoDownload = values[5],
                 unfilterTodayPubDownload = values[6],
                 preserveOfflineCache = values[7],
-                unlimitedOfflineCacheCount = values[8]
+                offlineCacheCountLimit = limit
             )
         }
     }
@@ -164,7 +165,7 @@ class SettingsContentViewModel : ViewModel() {
                     removeMultiImageWatermark = feedMultiImageRemoveWatermark.defValue,
                     unfilterTodayPubDownload = unfilterTodayPubDownload.defValue,
                     preserveOfflineCache = preserveOfflineCache.defValue,
-                    unlimitedOfflineCacheCount = offlineCacheCountLimit.defValue > 0
+                    offlineCacheCountLimit = offlineCacheCountLimit.defValue
                 )
             },
             feedState = with(ConfigManager.feed) {
@@ -398,12 +399,8 @@ class SettingsContentViewModel : ViewModel() {
         ConfigManager.save.preserveOfflineCache.value = enable
     }
 
-    fun setUnlimitedOfflineCacheCount(enable: Boolean) {
-        ConfigManager.save.offlineCacheCountLimit.value = if (enable) {
-            Int.MAX_VALUE
-        } else {
-            0
-        }
+    fun setOfflineCacheCountLimit(limit: Int) {
+        ConfigManager.save.offlineCacheCountLimit.value = limit
     }
 
     fun setDisableDoubleTapDigg(enable: Boolean) {

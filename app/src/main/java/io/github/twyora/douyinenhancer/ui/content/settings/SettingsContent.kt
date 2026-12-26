@@ -4,9 +4,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.twyora.douyinenhancer.R
@@ -112,13 +123,12 @@ fun SettingsContentSaveSection(
             saveActions.onPreserveOfflineCacheChange(it)
         }
 
-        SwitchPreferenceItem(
-            title = stringResource(R.string.pref_save_unlimited_offline_cache_count_title),
-            summary = stringResource(R.string.pref_save_unlimited_offline_cache_count_summary),
-            checked = saveState.unlimitedOfflineCacheCount
-        ) {
-            saveActions.onUnlimitedOfflineCacheCountChange(it)
-        }
+        OfflineCacheCountPreferenceItem(
+            limit = saveState.offlineCacheCountLimit,
+            onLimitChange = {
+                saveActions.onOfflineCacheCountLimitChange(it)
+            }
+        )
     }
 }
 
@@ -366,6 +376,73 @@ fun SettingsContentModuleSection(
     }
 }
 
+@Composable
+private fun OfflineCacheCountPreferenceItem(limit: Int, onLimitChange: (Int) -> Unit, modifier: Modifier = Modifier) {
+    var showEditorDialog by remember {
+        mutableStateOf(false)
+    }
+
+    PreferenceItem(
+        title = stringResource(R.string.pref_save_unlimited_offline_cache_count_title),
+        modifier = modifier,
+        onClick = {
+            showEditorDialog = true
+        }
+    )
+
+    if (showEditorDialog) {
+        var draftLimit by remember {
+            mutableStateOf(limit.toString())
+        }
+
+        AlertDialog(
+            onDismissRequest = {
+                showEditorDialog = false
+            },
+            title = {
+                Text(text = stringResource(R.string.pref_save_unlimited_offline_cache_count_title))
+            },
+            text = {
+                OutlinedTextField(
+                    value = draftLimit,
+                    onValueChange = {
+                        draftLimit = it
+                    },
+                    placeholder = {
+                        Text(text = stringResource(R.string.pref_save_unlimited_offline_cache_count_hint))
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    ),
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        draftLimit.toIntOrNull()?.let {
+                            onLimitChange(it)
+                            showEditorDialog = false
+                        }
+                    }
+                ) {
+                    Text(text = stringResource(android.R.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showEditorDialog = false
+                    }
+                ) {
+                    Text(text = stringResource(android.R.string.cancel))
+                }
+            }
+        )
+    }
+}
+
 @Preview(locale = "zh")
 @Composable
 fun SettingsContentPreview() {
@@ -380,7 +457,7 @@ fun SettingsContentPreview() {
                 removeMultiImageWatermark = false,
                 unfilterTodayPubDownload = false,
                 preserveOfflineCache = false,
-                unlimitedOfflineCacheCount = false
+                offlineCacheCountLimit = 0
             ),
             SettingsContentFeedConfig(
                 disableDoubleTapDigg = false,
@@ -408,7 +485,7 @@ fun SettingsContentPreview() {
                 onRemoveMultiImageWatermarkChange = {},
                 onUnfilterTodayPubDownloadChange = {},
                 onPreserveOfflineCacheChange = {},
-                onUnlimitedOfflineCacheCountChange = {}
+                onOfflineCacheCountLimitChange = {}
             ),
             feedActions = SettingsContentFeedActions(
                 onNavigateToRecommendedFeedFilter = {},

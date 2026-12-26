@@ -23,7 +23,7 @@
     <string name="pref_save_preserve_offline_cache_title">Preserve Offline Cache</string>
     <string name="pref_save_preserve_offline_cache_summary">Prevents invalidated offline posts from being removed</string>
     <string name="pref_save_unlimited_offline_cache_count_title">Remove Offline Cache Limit</string>
-    <string name="pref_save_unlimited_offline_cache_count_summary">Sets a high maximum number of offline cached posts</string>
+    <string name="pref_save_unlimited_offline_cache_count_hint">Set to 0 or less to disable this feature</string>
 
     <string name="pref_category_feed">Feed</string>
     <string name="pref_feed_disable_double_tap_digg_title">Disable double-tap digg</string>
