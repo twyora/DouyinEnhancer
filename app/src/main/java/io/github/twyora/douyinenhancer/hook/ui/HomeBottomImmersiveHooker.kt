@@ -3,6 +3,7 @@ package io.github.twyora.douyinenhancer.hook.ui
 import com.highcapable.yukihookapi.extension.kavaref.intercept
 import com.highcapable.yukihookapi.hook.core.YukiHookCreator
 import com.highcapable.yukihookapi.hook.log.YLog
+import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.hook.DouyinBaseHooker
 import io.github.twyora.douyinenhancer.hook.HookOnMainProcess
 import io.github.twyora.douyinenhancer.utils.HookTransaction
@@ -13,6 +14,11 @@ object HomeBottomImmersiveHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
     override fun onHook() {
+        if (!ConfigManager.ui.immersiveBottomBar.value) {
+            YLog.info("$TAG: immersive bottom bar disabled, skipping hook")
+            return
+        }
+
         HookTransaction.begin {
             install {
                 installBottomTabTransparentHook()

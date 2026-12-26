@@ -119,12 +119,14 @@ class SettingsContentViewModel : ViewModel() {
         combine(
             keepDanmakuVisible.observe(),
             hideFollowButton.observe(),
-            keepCleanMode.observe()
-        ) { keepDanmakuVisible, hideFollowButton, keepCleanMode ->
+            keepCleanMode.observe(),
+            immersiveBottomBar.observe()
+        ) { keepDanmakuVisible, hideFollowButton, keepCleanMode, immersiveBottomBar ->
             SettingsContentUiConfig(
                 keepDanmakuVisible = keepDanmakuVisible,
                 hideFollowButton = hideFollowButton,
-                keepCleanMode = keepCleanMode
+                keepCleanMode = keepCleanMode,
+                immersiveBottomBar = immersiveBottomBar
             )
         }
     }
@@ -187,7 +189,8 @@ class SettingsContentViewModel : ViewModel() {
                 SettingsContentUiConfig(
                     keepDanmakuVisible = keepDanmakuVisible.defValue,
                     hideFollowButton = hideFollowButton.defValue,
-                    keepCleanMode = keepCleanMode.defValue
+                    keepCleanMode = keepCleanMode.defValue,
+                    immersiveBottomBar = immersiveBottomBar.defValue
                 )
             },
             moduleState = SettingsContentModuleConfig(
@@ -457,6 +460,10 @@ class SettingsContentViewModel : ViewModel() {
 
     fun setKeepCleanMode(enable: Boolean) {
         ConfigManager.ui.keepCleanMode.value = enable
+    }
+
+    fun setImmersiveBottomBar(enable: Boolean) {
+        ConfigManager.ui.immersiveBottomBar.value = enable
     }
 
     fun setHiddenFeature(enable: Boolean) {

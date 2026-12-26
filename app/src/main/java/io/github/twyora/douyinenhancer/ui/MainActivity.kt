@@ -694,6 +694,9 @@ class MainActivity : ComponentActivity() {
                 },
                 onKeepCleanModeChange = {
                     vm.setKeepCleanMode(it)
+                },
+                onImmersiveBottomBarChange = {
+                    vm.setImmersiveBottomBar(it)
                 }
             )
         }

@@ -26,7 +26,12 @@ data class SettingsContentFeedConfig(
     val keepInheritedSpeed: Boolean
 )
 
-data class SettingsContentUiConfig(val keepDanmakuVisible: Boolean, val hideFollowButton: Boolean, val keepCleanMode: Boolean)
+data class SettingsContentUiConfig(
+    val keepDanmakuVisible: Boolean,
+    val hideFollowButton: Boolean,
+    val keepCleanMode: Boolean,
+    val immersiveBottomBar: Boolean
+)
 
 data class SettingsContentModuleConfig(val hiddenFeature: Boolean, val disableVerbose: Boolean)
 

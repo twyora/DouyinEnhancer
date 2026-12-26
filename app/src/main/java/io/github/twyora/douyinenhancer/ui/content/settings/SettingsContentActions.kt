@@ -38,7 +38,8 @@ class SettingsContentUiActions(
     val onNavigateToHomeTopCornerEntrance: () -> Unit,
     val onKeepDanmakuVisibleChange: (Boolean) -> Unit,
     val onHideFollowButtonChange: (Boolean) -> Unit,
-    val onKeepCleanModeChange: (Boolean) -> Unit
+    val onKeepCleanModeChange: (Boolean) -> Unit,
+    val onImmersiveBottomBarChange: (Boolean) -> Unit
 )
 
 @Stable
