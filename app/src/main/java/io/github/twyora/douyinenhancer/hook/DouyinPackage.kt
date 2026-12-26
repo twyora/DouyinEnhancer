@@ -177,6 +177,8 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val feedAutoPlayBridge = FeedAutoPlayBridgeModule(hookInfo.feedAutoPlayBridge, classLoader)
     val autoPlayViewModel = AutoPlayViewModelModule(hookInfo.autoPlayViewModel, classLoader)
     val autoPlayViewModelProvider = AutoPlayViewModelProviderModule(hookInfo.autoPlayViewModelProvider, classLoader)
+    val mainBottomTabViewNew = MainBottomTabViewNewModule(hookInfo.mainBottomTabViewNew, classLoader)
+    val mainPageBottomSpaceHelper = MainPageBottomSpaceHelperModule(hookInfo.mainPageBottomSpaceHelper, classLoader)
 
     class CommentImageStructModule internal constructor(
         private val configs: Configs.CommentImageStruct,
@@ -1310,6 +1312,34 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         fun of() = Method(
             configs.of.nameOrNull,
             configs.of.parameters.valuesListOrNull
+        )
+    }
+
+    class MainBottomTabViewNewModule internal constructor(
+        private val configs: Configs.MainBottomTabViewNew,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun setBackgroundColor() = Method(
+            configs.setBackgroundColor.nameOrNull,
+            configs.setBackgroundColor.parameters.valuesListOrNull
+        )
+    }
+
+    class MainPageBottomSpaceHelperModule internal constructor(
+        private val configs: Configs.MainPageBottomSpaceHelper,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun doAdaptation() = Method(
+            configs.doAdaptation.nameOrNull,
+            configs.doAdaptation.parameters.valuesListOrNull
         )
     }
 
@@ -6340,6 +6370,94 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             populateFailedMsg.format(
                                 TAG,
                                 Configs.AutoPlayViewModelProvider.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                mainBottomTabViewNew = mainBottomTabViewNew {
+                    runCatching {
+                        val mainBottomTabViewNewClassData = bridge.findClass {
+                            matcher {
+                                usingStrings {
+                                    add("MainBottomTabViewNew", StringMatchType.Equals)
+                                    add("set_background_color", StringMatchType.Equals)
+                                }
+                            }
+                        }.singleOrNull()
+                        val setBackgroundColorMethodData = mainBottomTabViewNewClassData?.let {
+                            bridge.findMethod {
+                                searchClasses = listOf(it)
+                                matcher {
+                                    returnType = "void"
+                                    params {
+                                        add("int")
+                                    }
+                                    usingStrings {
+                                        add("set_background_color", StringMatchType.Equals)
+                                    }
+                                }
+                            }.singleOrNull()
+                        }
+
+                        requireAllNotNullThen(
+                            mainBottomTabViewNewClassData,
+                            setBackgroundColorMethodData
+                        ) { classData, methodData ->
+                            class_ = class_ {
+                                name = classData.name
+                            }
+                            setBackgroundColor = method {
+                                name = methodData.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(methodData.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.MainBottomTabViewNew.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                mainPageBottomSpaceHelper = mainPageBottomSpaceHelper {
+                    runCatching {
+                        val doAdaptationMethodData = bridge.findMethod {
+                            matcher {
+                                usingStrings {
+                                    add("MainPage_BottomSpace", StringMatchType.Equals)
+                                    add("live_detail_surfaceview", StringMatchType.Equals)
+                                }
+                            }
+                        }.singleOrNull()
+
+                        requireAllNotNullThen(
+                            doAdaptationMethodData?.declaredClass,
+                            doAdaptationMethodData
+                        ) { classData, methodData ->
+                            class_ = class_ {
+                                name = classData.name
+                            }
+                            doAdaptation = method {
+                                name = methodData.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(methodData.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.MainPageBottomSpaceHelper.getDescriptor().name
                             ),
                             it
                         )

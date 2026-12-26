@@ -563,6 +563,16 @@ message AutoPlayViewModelProvider {
   optional Method of = 2;
 }
 
+message MainBottomTabViewNew {
+  optional Class class = 1;
+  optional Method set_background_color = 2;
+}
+
+message MainPageBottomSpaceHelper {
+  optional Class class = 1;
+  optional Method do_adaptation = 2;
+}
+
 message HookInfo {
   uint64 last_update_time = 1;
   uint32 module_version_code = 2;
@@ -645,6 +655,8 @@ message HookInfo {
   optional FeedAutoPlayBridge feed_auto_play_bridge = 90;
   optional AutoPlayViewModel auto_play_view_model = 91;
   optional AutoPlayViewModelProvider auto_play_view_model_provider = 92;
+  optional MainBottomTabViewNew main_bottom_tab_view_new = 93;
+  optional MainPageBottomSpaceHelper main_page_bottom_space_helper = 94;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65;
 }
