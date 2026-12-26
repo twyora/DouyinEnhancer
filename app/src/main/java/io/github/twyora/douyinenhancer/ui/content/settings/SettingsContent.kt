@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -411,20 +412,25 @@ private fun OfflineCacheCountPreferenceItem(limit: Int, onLimitChange: (Int) -> 
                 Text(text = stringResource(R.string.pref_save_unlimited_offline_cache_count_title))
             },
             text = {
-                OutlinedTextField(
-                    value = draftLimit,
-                    onValueChange = {
-                        draftLimit = it
-                    },
-                    placeholder = {
-                        Text(text = stringResource(R.string.pref_save_unlimited_offline_cache_count_hint))
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
-                    ),
-                    singleLine = true
-                )
+                Column {
+                    Text(
+                        text = stringResource(R.string.pref_save_unlimited_offline_cache_count_hint),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = draftLimit,
+                        onValueChange = {
+                            draftLimit = it
+                        },
+                        modifier = Modifier.padding(top = 8.dp),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        singleLine = true
+                    )
+                }
             },
             confirmButton = {
                 TextButton(
