@@ -21,6 +21,7 @@ data class SettingsContentFeedConfig(
     val forceDescTimeVisible: Boolean,
     val purifyShareLink: Boolean,
     val blockAutoReplay: Boolean,
+    val toggleAutoPlay: Boolean,
     val blockAutoResumePlayback: Boolean,
     val keepInheritedSpeed: Boolean
 )

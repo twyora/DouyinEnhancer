@@ -664,6 +664,9 @@ class MainActivity : ComponentActivity() {
                 onBlockAutoReplayChange = {
                     vm.setBlockAutoReplay(it)
                 },
+                onToggleAutoPlayChange = {
+                    vm.setToggleAutoPlay(it)
+                },
                 onBlockResumePlaybackChange = {
                     vm.setBlockResumePlayback(it)
                 },

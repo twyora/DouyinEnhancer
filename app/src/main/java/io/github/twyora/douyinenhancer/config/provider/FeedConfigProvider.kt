@@ -17,6 +17,7 @@ class FeedConfigProvider(
     val interceptDoubleTapDigg = configItem(FEED_DOUBLE_TAP_DIGG, false)
     val doubleTapOpenComment = configItem(FEED_DOUBLE_TAP_OPEN_COMMENT, false)
     val blockAutoReplay = configItem(FEED_BLOCK_AUTO_REPLAY, false)
+    val toggleAutoPlay = configItem(TOGGLE_AUTOPLAY, false)
     val blockResumePlayback = configItem(FEED_BLOCK_RESUME_PLAYBACK, false)
     val keepInheritedSpeed = configItem(KEEP_INHERITED_SPEED, false)
 
@@ -29,6 +30,7 @@ class FeedConfigProvider(
         const val FEED_DOUBLE_TAP_DIGG = "disable_feed_double_tap_digg"
         const val FEED_DOUBLE_TAP_OPEN_COMMENT = "feed_double_tap_open_comment"
         const val FEED_BLOCK_AUTO_REPLAY = "block_feed_auto_replay"
+        const val TOGGLE_AUTOPLAY = "toggle_autoplay"
         const val FEED_BLOCK_RESUME_PLAYBACK = "block_feed_resume_playback"
         const val KEEP_INHERITED_SPEED = "keep_inherited_speed"
     }
