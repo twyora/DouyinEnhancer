@@ -279,10 +279,8 @@ message BaseListFragmentPanel {
   optional Method on_video_player_event = 7;
   optional Method handle_big_digg_view_click = 8;
   optional Method handle_pause = 9;
-  optional Method can_play_on_video_ready = 10;
-  optional Field m_play_state_helper = 11;
 
-  reserved 5, 6;
+  reserved 5, 6, 10, 11;
 }
 
 message VideoPlayerStatus {
@@ -419,11 +417,6 @@ message FeedAvatarPresenter {
   optional Class class = 1;
   optional Method update_follow_view = 2;
   optional Method perform_follow = 3;
-}
-
-message PlayStatusHelper {
-  optional Class class = 1;
-  optional Field play_status = 2;
 }
 
 message HeifImage {
@@ -573,6 +566,16 @@ message MainPageBottomSpaceHelper {
   optional Method do_adaptation = 2;
 }
 
+message PlayerController {
+  optional Class class = 1;
+  optional Method try_resume_play = 2;
+}
+
+message PlayerControllerV2 {
+  optional Class class = 1;
+  optional Method try_resume_play = 2;
+}
+
 message HookInfo {
   uint64 last_update_time = 1;
   uint32 module_version_code = 2;
@@ -631,7 +634,6 @@ message HookInfo {
   optional HomeTabDataSourceServer home_tab_data_source_server = 66;
   optional HomeTabDataSourceDefault home_tab_data_source_default = 67;
   optional FeedAvatarPresenter feed_avatar_presenter = 68;
-  optional PlayStatusHelper play_status_helper = 69;
   optional HeifImage heif_image = 70;
   optional HeifFrame heif_frame = 71;
   optional PinchViewModel pinch_view_model = 72;
@@ -657,6 +659,8 @@ message HookInfo {
   optional AutoPlayViewModelProvider auto_play_view_model_provider = 92;
   optional MainBottomTabViewNew main_bottom_tab_view_new = 93;
   optional MainPageBottomSpaceHelper main_page_bottom_space_helper = 94;
+  optional PlayerController player_controller = 95;
+  optional PlayerControllerV2 player_controller_v2 = 96;
 
-  reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65;
+  reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65, 69;
 }
