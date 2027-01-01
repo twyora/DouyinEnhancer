@@ -30,7 +30,8 @@ class SettingsContentFeedActions(
     val onToggleAutoPlayChange: (Boolean) -> Unit,
     val onBlockResumePlaybackChange: (Boolean) -> Unit,
     val onKeepInheritedSpeedChange: (Boolean) -> Unit,
-    val onBlockStoryTurnProfileChange: (Boolean) -> Unit
+    val onBlockStoryTurnProfileChange: (Boolean) -> Unit,
+    val onBlockLiveTurnProfileChange: (Boolean) -> Unit
 )
 
 @Stable

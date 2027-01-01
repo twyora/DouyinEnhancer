@@ -53,6 +53,8 @@
     <string name="pref_feed_keep_inherited_speed_summary">Carry over playback speed from the previous video when switching content</string>
     <string name="pref_feed_block_story_turn_profile_title">Block Story Redirect</string>
     <string name="pref_feed_block_story_turn_profile_summary">Prevent the avatar ring from redirecting taps to the story feed</string>
+    <string name="pref_feed_block_live_turn_profile_title">Block Live Redirect</string>
+    <string name="pref_feed_block_live_turn_profile_summary">Prevent the avatar ring from redirecting taps to the live room</string>
     <string name="pref_ui_keep_danmaku_visible_title">Keep Danmaku Visible</string>
     <string name="pref_ui_keep_danmaku_visible_summary">Keep danmaku visible when entering clean mode</string>
     <string name="pref_ui_hide_follow_button_title">Hide Follow Button</string>

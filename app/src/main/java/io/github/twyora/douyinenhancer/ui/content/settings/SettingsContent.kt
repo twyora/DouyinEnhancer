@@ -255,6 +255,14 @@ fun SettingsContentFeedSection(
         ) {
             feedActions.onBlockStoryTurnProfileChange(it)
         }
+
+        SwitchPreferenceItem(
+            title = stringResource(R.string.pref_feed_block_live_turn_profile_title),
+            summary = stringResource(R.string.pref_feed_block_live_turn_profile_summary),
+            checked = feedState.blockLiveTurnProfile
+        ) {
+            feedActions.onBlockLiveTurnProfileChange(it)
+        }
     }
 }
 
@@ -502,7 +510,8 @@ fun SettingsContentPreview() {
                 toggleAutoPlay = false,
                 blockAutoResumePlayback = false,
                 keepInheritedSpeed = false,
-                blockStoryTurnProfile = false
+                blockStoryTurnProfile = false,
+                blockLiveTurnProfile = false
             ),
             SettingsContentUiConfig(
                 keepDanmakuVisible = false,
@@ -538,7 +547,8 @@ fun SettingsContentPreview() {
                 onToggleAutoPlayChange = {},
                 onBlockResumePlaybackChange = {},
                 onKeepInheritedSpeedChange = {},
-                onBlockStoryTurnProfileChange = {}
+                onBlockStoryTurnProfileChange = {},
+                onBlockLiveTurnProfileChange = {}
             ),
             uiActions = SettingsContentUiActions(
                 onNavigateToPlaybackComponent = {},

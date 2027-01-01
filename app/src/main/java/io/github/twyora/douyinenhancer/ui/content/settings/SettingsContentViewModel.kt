@@ -99,7 +99,8 @@ class SettingsContentViewModel : ViewModel() {
             blockResumePlayback.observe(),
             keepInheritedSpeed.observe(),
             toggleAutoPlay.observe(),
-            blockStoryTurnProfile.observe()
+            blockStoryTurnProfile.observe(),
+            blockLiveTurnProfile.observe()
         ) { values ->
             SettingsContentFeedConfig(
                 disableDoubleTapDigg = values[0],
@@ -114,7 +115,8 @@ class SettingsContentViewModel : ViewModel() {
                 blockAutoResumePlayback = values[9],
                 keepInheritedSpeed = values[10],
                 toggleAutoPlay = values[11],
-                blockStoryTurnProfile = values[12]
+                blockStoryTurnProfile = values[12],
+                blockLiveTurnProfile = values[13]
             )
         }
     }
@@ -188,7 +190,8 @@ class SettingsContentViewModel : ViewModel() {
                     toggleAutoPlay = toggleAutoPlay.defValue,
                     blockAutoResumePlayback = blockResumePlayback.defValue,
                     keepInheritedSpeed = keepInheritedSpeed.defValue,
-                    blockStoryTurnProfile = blockStoryTurnProfile.defValue
+                    blockStoryTurnProfile = blockStoryTurnProfile.defValue,
+                    blockLiveTurnProfile = blockLiveTurnProfile.defValue
                 )
             },
             uiState = with(ConfigManager.ui) {
@@ -462,6 +465,10 @@ class SettingsContentViewModel : ViewModel() {
 
     fun setBlockStoryTurnProfile(enable: Boolean) {
         ConfigManager.feed.blockStoryTurnProfile.value = enable
+    }
+
+    fun setBlockLiveTurnProfile(enable: Boolean) {
+        ConfigManager.feed.blockLiveTurnProfile.value = enable
     }
 
     fun setKeepDanmakuVisible(enable: Boolean) {

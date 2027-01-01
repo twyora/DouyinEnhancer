@@ -25,7 +25,8 @@ data class SettingsContentFeedConfig(
     val toggleAutoPlay: Boolean,
     val blockAutoResumePlayback: Boolean,
     val keepInheritedSpeed: Boolean,
-    val blockStoryTurnProfile: Boolean
+    val blockStoryTurnProfile: Boolean,
+    val blockLiveTurnProfile: Boolean
 )
 
 data class SettingsContentUiConfig(

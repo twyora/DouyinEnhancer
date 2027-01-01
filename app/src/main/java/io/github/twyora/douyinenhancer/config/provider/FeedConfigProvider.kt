@@ -22,6 +22,7 @@ class FeedConfigProvider(
     val blockResumePlayback = configItem(FEED_BLOCK_RESUME_PLAYBACK, false)
     val keepInheritedSpeed = configItem(KEEP_INHERITED_SPEED, false)
     val blockStoryTurnProfile = configItem(FEED_BLOCK_STORY_REDIRECT, false)
+    val blockLiveTurnProfile = configItem(FEED_BLOCK_LIVE_REDIRECT, false)
 
     companion object {
         const val BYPASS_LISTEN_AWEME_RESTRICTION = "bypass_listen_aweme_restriction"
@@ -37,5 +38,6 @@ class FeedConfigProvider(
         const val FEED_BLOCK_RESUME_PLAYBACK = "block_feed_resume_playback"
         const val KEEP_INHERITED_SPEED = "keep_inherited_speed"
         const val FEED_BLOCK_STORY_REDIRECT = "block_story_redirect"
+        const val FEED_BLOCK_LIVE_REDIRECT = "block_live_redirect"
     }
 }

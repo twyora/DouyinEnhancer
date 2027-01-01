@@ -3,6 +3,7 @@ package io.github.twyora.douyinenhancer.hook.feed
 import com.highcapable.yukihookapi.extension.kavaref.intercept
 import com.highcapable.yukihookapi.hook.core.YukiHookCreator
 import com.highcapable.yukihookapi.hook.log.YLog
+import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.hook.DouyinBaseHooker
 import io.github.twyora.douyinenhancer.hook.HookOnMainProcess
 import io.github.twyora.douyinenhancer.utils.Reflect.resolveMethod
@@ -15,6 +16,11 @@ object FeedLiveTurnProfileHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
     override fun onHook() {
+        if (!ConfigManager.feed.blockLiveTurnProfile.value) {
+            YLog.info("$TAG: block live turn profile is disabled, skipping hook")
+            return
+        }
+
         installBlockAvatarLiveRoomHook().onFailure { throwable ->
             YLog.error("$TAG: failed to install block avatar live room hook", throwable)
         }

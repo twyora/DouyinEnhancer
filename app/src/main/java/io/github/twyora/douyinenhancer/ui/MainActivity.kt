@@ -678,6 +678,9 @@ class MainActivity : ComponentActivity() {
                 },
                 onBlockStoryTurnProfileChange = {
                     vm.setBlockStoryTurnProfile(it)
+                },
+                onBlockLiveTurnProfileChange = {
+                    vm.setBlockLiveTurnProfile(it)
                 }
             )
         }
