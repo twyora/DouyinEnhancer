@@ -52,6 +52,8 @@
     <string name="pref_feed_block_resume_playback_summary">返回前台时不主动恢复视频播放</string>
     <string name="pref_feed_keep_inherited_speed_title">保留播放倍速</string>
     <string name="pref_feed_keep_inherited_speed_summary">切换内容时，沿用上一个视频的播放倍速</string>
+    <string name="pref_feed_block_story_turn_profile_title">阻止日常跳转</string>
+    <string name="pref_feed_block_story_turn_profile_summary">阻止日常光环跳转劫持</string>
     <string name="pref_ui_keep_danmaku_visible_title">阻止弹幕隐藏</string>
     <string name="pref_ui_keep_danmaku_visible_summary">使弹幕在清屏模式下仍然保持可见</string>
     <string name="pref_ui_hide_follow_button_title">隐藏关注按钮</string>

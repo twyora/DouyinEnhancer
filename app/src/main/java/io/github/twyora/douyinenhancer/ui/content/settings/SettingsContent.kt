@@ -247,6 +247,14 @@ fun SettingsContentFeedSection(
         ) {
             feedActions.onKeepInheritedSpeedChange(it)
         }
+
+        SwitchPreferenceItem(
+            title = stringResource(R.string.pref_feed_block_story_turn_profile_title),
+            summary = stringResource(R.string.pref_feed_block_story_turn_profile_summary),
+            checked = feedState.blockStoryTurnProfile
+        ) {
+            feedActions.onBlockStoryTurnProfileChange(it)
+        }
     }
 }
 
@@ -493,7 +501,8 @@ fun SettingsContentPreview() {
                 blockAutoReplay = false,
                 toggleAutoPlay = false,
                 blockAutoResumePlayback = false,
-                keepInheritedSpeed = false
+                keepInheritedSpeed = false,
+                blockStoryTurnProfile = false
             ),
             SettingsContentUiConfig(
                 keepDanmakuVisible = false,
@@ -528,7 +537,8 @@ fun SettingsContentPreview() {
                 onBlockAutoReplayChange = {},
                 onToggleAutoPlayChange = {},
                 onBlockResumePlaybackChange = {},
-                onKeepInheritedSpeedChange = {}
+                onKeepInheritedSpeedChange = {},
+                onBlockStoryTurnProfileChange = {}
             ),
             uiActions = SettingsContentUiActions(
                 onNavigateToPlaybackComponent = {},
