@@ -155,7 +155,8 @@
     <string name="playback_component_block_aigc_cocreate_status_title">✦ AI Co-Creation Tag</string>
 
     <string name="bottom_tab_block_dialog_title">Hide Navigation Items</string>
-    <string name="bottom_tab_main_switch_title">Bottom Navigation Main Switch</string>
+    <string name="bottom_tab_category">Bottom Bar</string>
+    <string name="bottom_tab_main_switch_title">Main Switch</string>
     <string name="bottom_tab_main_switch_summary">Enable to configure hiding of bottom navigation entries</string>
     <string name="bottom_tab_hide_homepage_home">Home</string>
     <string name="bottom_tab_hide_homepage_mall">Mall</string>
@@ -163,7 +164,8 @@
     <string name="bottom_tab_hide_homepage_publish">Publish Button</string>
     <string name="bottom_tab_hide_homepage_notification">Messages</string>
     <string name="bottom_tab_hide_homepage_profile">Profile</string>
-    <string name="top_tab_main_switch_title">Top Navigation Main Switch</string>
+    <string name="top_tab_category">Top Bar</string>
+    <string name="top_tab_main_switch_title">Main Switch</string>
     <string name="top_tab_main_switch_summary">Enable to configure hiding of top navigation entries</string>
     <string name="top_tab_hide_homepage_follow">Follow</string>
     <string name="top_tab_hide_homepage_familiar">Friends</string>
@@ -175,6 +177,7 @@
     <string name="top_tab_hide_homepage_pad_hot">Trending</string>
     <string name="top_tab_hide_homepage_hangout">Moments</string>
     <string name="top_tab_hide_homepage_tablive">Live</string>
+    <string name="top_tab_hide_homepage_theater">Theater</string>
 
     <string name="home_tab_block_summary">Hide navigation entries on the top or bottom bar of the home page</string>
 

@@ -1,33 +1,67 @@
 package io.github.twyora.douyinenhancer.ui.content.settings.visiblity.home.tab
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import io.github.twyora.douyinenhancer.R
+import io.github.twyora.douyinenhancer.ui.components.PreferenceCategory
+import io.github.twyora.douyinenhancer.ui.components.SwitchPreferenceItem
 
 @Composable
 fun HomeTabVisibilityContent(config: HomeTabVisibilityConfig, actions: HomeTabVisibilityActions, modifier: Modifier = Modifier) {
     LazyColumn(modifier = modifier) {
         item {
-            HomeTopTabVisibilityContent(
-                state = config.top,
-                actions = actions.top
-            )
+            PreferenceCategory(stringResource(R.string.top_tab_category))
         }
         item {
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
+            SwitchPreferenceItem(
+                title = stringResource(R.string.top_tab_main_switch_title),
+                summary = stringResource(R.string.top_tab_main_switch_summary),
+                checked = config.top.mainSwitch
+            ) {
+                actions.top.onMainSwitchChange(it)
+            }
+        }
+        items(
+            config.top.switches,
+            key = {
+                it.key
+            }
+        ) { item ->
+            SwitchPreferenceItem(
+                title = stringResource(item.title),
+                checked = item.checked
+            ) {
+                actions.top.onSwitchChange(item.key, it)
+            }
         }
         item {
-            HomeBottomTabVisibilityContent(
-                state = config.bottom,
-                actions = actions.bottom
-            )
+            PreferenceCategory(stringResource(R.string.bottom_tab_category))
+        }
+        item {
+            SwitchPreferenceItem(
+                title = stringResource(R.string.bottom_tab_main_switch_title),
+                summary = stringResource(R.string.bottom_tab_main_switch_summary),
+                checked = config.bottom.mainSwitch
+            ) {
+                actions.bottom.onMainSwitchChange(it)
+            }
+        }
+        items(
+            config.bottom.switches,
+            key = {
+                it.key
+            }
+        ) { item ->
+            SwitchPreferenceItem(
+                title = stringResource(item.title),
+                checked = item.checked
+            ) {
+                actions.bottom.onSwitchChange(item.key, it)
+            }
         }
     }
 }
@@ -42,6 +76,7 @@ private fun HomeTabVisibilityContentPreview() {
         HomeTabVisibilityItem("top_tab_hide_homepage_mall", R.string.top_tab_hide_homepage_mall, false),
         HomeTabVisibilityItem("top_tab_hide_homepage_groupon", R.string.top_tab_hide_homepage_groupon, false),
         HomeTabVisibilityItem("top_tab_hide_homepage_tablive", R.string.top_tab_hide_homepage_tablive, false),
+        HomeTabVisibilityItem("top_tab_hide_homepage_theater", R.string.top_tab_hide_homepage_theater, false),
         HomeTabVisibilityItem("top_tab_hide_homepage_pad_hot", R.string.top_tab_hide_homepage_pad_hot, false),
         HomeTabVisibilityItem("top_tab_hide_homepage_nearby", R.string.top_tab_hide_homepage_nearby, false),
         HomeTabVisibilityItem("top_tab_hide_homepage_hangout", R.string.top_tab_hide_homepage_hangout, false),
