@@ -201,6 +201,14 @@ fun SettingsContentFeedSection(
         }
 
         SwitchPreferenceItem(
+            title = stringResource(R.string.pref_feed_refine_ip_attribution_title),
+            summary = stringResource(R.string.pref_feed_refine_ip_attribution_summary),
+            checked = feedState.refineIpAttribution
+        ) {
+            feedActions.onRefineIpAttributionChange(it)
+        }
+
+        SwitchPreferenceItem(
             title = stringResource(R.string.pref_feed_purify_share_link_title),
             summary = stringResource(R.string.pref_feed_purify_share_link_summary),
             checked = feedState.purifyShareLink
@@ -480,6 +488,7 @@ fun SettingsContentPreview() {
                 preserveAwemeRevision = false,
                 forceProgressSeekBarVisible = false,
                 forceDescTimeVisible = false,
+                refineIpAttribution = false,
                 purifyShareLink = false,
                 blockAutoReplay = false,
                 toggleAutoPlay = false,
@@ -514,6 +523,7 @@ fun SettingsContentPreview() {
                 onPreserveAwemeRevisionChange = {},
                 onForceProgressSeekBarVisibleChange = {},
                 onForceDescTimeVisibleChange = {},
+                onRefineIpAttributionChange = {},
                 onPurifyShareLinkChange = {},
                 onBlockAutoReplayChange = {},
                 onToggleAutoPlayChange = {},

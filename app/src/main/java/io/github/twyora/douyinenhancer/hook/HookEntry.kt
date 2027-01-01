@@ -10,6 +10,7 @@ import io.github.twyora.douyinenhancer.bridge.ModuleApp
 import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.config.kvstorage.RemoteKVStorage
 import io.github.twyora.douyinenhancer.utils.MimeTypeDetector
+import io.github.twyora.douyinenhancer.utils.RegionResolver
 
 @YukiHookLibXposedEntry(
     targetApiVersion = 102,
@@ -39,6 +40,7 @@ object HookEntry : YukiHookXposedModule {
                 withApplicationReady { application ->
                     ModuleApp.init(this@withProcess)
                     MimeTypeDetector.init(this@withProcess.module.javaClass.classLoader)
+                    RegionResolver.init(this@withProcess.module.resources.assets)
 
                     ConfigManager.init(context = application, ikvFactory = RemoteKVStorage.Companion)
                     ConfigManager.module.verboseDisabled.value.let {
