@@ -194,6 +194,7 @@ dependencies {
     implementation(libs.protobuf.java.util)
     implementation(libs.protobuf.kotlin)
     implementation(libs.json.canonicalization)
+    implementation(libs.kotlinx.serialization.json)
 
     // storage
     implementation(libs.fastkv)

@@ -153,6 +153,13 @@ message Aweme {
   optional Field aid = 17;
   optional Field status = 18;
   optional Method get_follow_status = 19;
+  optional Field city = 20;
+  optional Field ip_attribution = 21;
+}
+
+message VideoItemParams {
+  optional Class class = 1;
+  optional Method get_aweme = 2;
 }
 
 message AwemeStatus {
@@ -514,6 +521,11 @@ message FeedBellowDescTimeComponentRegister {
   optional Method should_bind = 2;
 }
 
+message FeedBellowDescTimePresenter {
+  optional Class class = 1;
+  optional Method on_bind_safe = 2;
+}
+
 message ProSeekBarStateContextImpl {
   optional Class class = 1;
   optional Method set_visibility = 2;
@@ -661,6 +673,8 @@ message HookInfo {
   optional MainPageBottomSpaceHelper main_page_bottom_space_helper = 94;
   optional PlayerController player_controller = 95;
   optional PlayerControllerV2 player_controller_v2 = 96;
+  optional FeedBellowDescTimePresenter feed_bellow_desc_time_presenter = 97;
+  optional VideoItemParams video_item_params = 98;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65, 69;
 }

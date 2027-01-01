@@ -107,6 +107,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val douYinSettingNewVersionActivity = DouYinSettingNewVersionActivityModule(hookInfo.douYinSettingNewVersionActivity, classLoader)
     val user = UserModule(hookInfo.user, classLoader)
     val aweme = AwemeModule(hookInfo.aweme, classLoader)
+    val videoItemParams = VideoItemParamsModule(hookInfo.videoItemParams, classLoader)
     val video = VideoModule(hookInfo.video, classLoader)
     val imageUrlStruct = ImageUrlStructModule(hookInfo.imageUrlStruct, classLoader)
     val feedResponseHandler = FeedResponseHandlerModule(hookInfo.feedResponseHandler, classLoader)
@@ -171,6 +172,10 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val combineReviseStrategyFactory = CombineReviseStrategyFactoryModule(hookInfo.combineReviseStrategyFactory, classLoader)
     val feedBellowDescTimeComponentRegister = FeedBellowDescTimeComponentRegisterModule(
         hookInfo.feedBellowDescTimeComponentRegister,
+        classLoader
+    )
+    val feedBellowDescTimePresenter = FeedBellowDescTimePresenterModule(
+        hookInfo.feedBellowDescTimePresenter,
         classLoader
     )
     val proSeekBarStateContextImpl = ProSeekBarStateContextImplModule(hookInfo.proSeekBarStateContextImpl, classLoader)
@@ -518,9 +523,24 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
 
         val status get() = Field(configs.status.nameOrNull)
 
+        val city get() = Field(configs.city.nameOrNull)
+
+        val ipAttribution get() = Field(configs.ipAttribution.nameOrNull)
+
         fun getFollowStatus() = Method(
             configs.getFollowStatus.nameOrNull,
             configs.getFollowStatus.parameters.valuesListOrNull
+        )
+    }
+
+    class VideoItemParamsModule internal constructor(private val configs: Configs.VideoItemParams, private val classLoader: ClassLoader) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun getAweme() = Method(
+            configs.getAweme.nameOrNull,
+            configs.getAweme.parameters.valuesListOrNull
         )
     }
 
@@ -1221,6 +1241,20 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         fun shouldBind() = Method(
             configs.shouldBind.nameOrNull,
             configs.shouldBind.parameters.valuesListOrNull
+        )
+    }
+
+    class FeedBellowDescTimePresenterModule internal constructor(
+        private val configs: Configs.FeedBellowDescTimePresenter,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun onBindSafe() = Method(
+            configs.onBindSafe.nameOrNull,
+            configs.onBindSafe.parameters.valuesListOrNull
         )
     }
 
@@ -2770,6 +2804,21 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                     }
                     getFollowStatus = method {
                         name = "getFollowStatus"
+                    }
+                    city = field {
+                        name = "city"
+                    }
+                    ipAttribution = field {
+                        name = "ipAttribution"
+                    }
+                }
+
+                videoItemParams = videoItemParams {
+                    class_ = class_ {
+                        name = "com.ss.android.ugc.aweme.feed.model.VideoItemParams"
+                    }
+                    getAweme = method {
+                        name = "getAweme"
                     }
                 }
 
@@ -5879,6 +5928,47 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             populateFailedMsg.format(
                                 TAG,
                                 Configs.FeedBellowDescTimeComponentRegister.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                feedBellowDescTimePresenter = feedBellowDescTimePresenter {
+                    runCatching {
+                        val onBindSafeMethodData = bridge.findMethod {
+                            matcher {
+                                name = "onBindSafe"
+                                modifiers = Modifier.PUBLIC or Modifier.FINAL
+                                returnType = "void"
+                                params {
+                                    add("com.ss.android.ugc.aweme.kiwi.model.QModel")
+                                }
+                                usingStrings {
+                                    add("IP属地：", StringMatchType.Equals)
+                                }
+                            }
+                        }.singleOrNull()
+
+                        requireNotNullThen(
+                            onBindSafeMethodData
+                        ) { methodData ->
+                            class_ = class_ {
+                                name = methodData.className
+                            }
+                            onBindSafe = method {
+                                name = methodData.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(methodData.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.FeedBellowDescTimePresenter.getDescriptor().name
                             ),
                             it
                         )
