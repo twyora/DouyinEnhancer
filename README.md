@@ -50,6 +50,9 @@ A small Xposed module that adds quality-of-life features to Douyin
 - Remove the offline cache count limit
 - Toggle autoplay once after a cold start
 - Immersive bottom bar
+- Refine IP attribution
+- Block the avatar redirect to the story feed
+- Block the avatar redirect to the live room
 
 ---
 See more about future development: [PM.md](PM.md)
