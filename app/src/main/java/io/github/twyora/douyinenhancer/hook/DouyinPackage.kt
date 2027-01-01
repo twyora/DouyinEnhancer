@@ -153,6 +153,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val homeTabDataSourceServer = HomeTabDataSourceServerModule(hookInfo.homeTabDataSourceServer, classLoader)
     val homeTabDataSourceDefault = HomeTabDataSourceDefaultModule(hookInfo.homeTabDataSourceDefault, classLoader)
     val feedAvatarPresenter = FeedAvatarPresenterModule(hookInfo.feedAvatarPresenter, classLoader)
+    val colorRingAvatarExtension = ColorRingAvatarExtensionModule(hookInfo.colorRingAvatarExtension, classLoader)
     val heifImage = HeifImageModule(hookInfo.heifImage, classLoader)
     val heifFrame = HeifFrameModule(hookInfo.heifFrame, classLoader)
     val pinchViewModel = PinchViewModelModule(hookInfo.pinchViewModel, classLoader)
@@ -1536,6 +1537,25 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         fun performFollow() = Method(
             configs.performFollow.nameOrNull,
             configs.performFollow.parameters.valuesListOrNull
+        )
+
+        fun showLive() = Method(
+            configs.showLive.nameOrNull,
+            configs.showLive.parameters.valuesListOrNull
+        )
+    }
+
+    class ColorRingAvatarExtensionModule internal constructor(
+        private val configs: Configs.ColorRingAvatarExtension,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun interceptTurnProfile() = Method(
+            configs.interceptTurnProfile.nameOrNull,
+            configs.interceptTurnProfile.parameters.valuesListOrNull
         )
     }
 
@@ -4934,12 +4954,25 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                 }
                             }.singleOrNull()
                         }
+                        val showLiveMethodData = feedAvatarPresenterClassData?.let {
+                            bridge.findMethod {
+                                searchClasses = listOf(it)
+                                matcher {
+                                    modifiers = Modifier.PUBLIC or Modifier.FINAL
+                                    params {
+                                        add("com.ss.android.ugc.aweme.profile.model.User")
+                                    }
+                                    returnType = "boolean"
+                                }
+                            }.singleOrNull()
+                        }
 
                         requireAllNotNullThen(
                             feedAvatarPresenterClassData,
                             updateFollowViewMethodData,
-                            performFollowMethodData
-                        ) { classData, updateFollowViewMethod, performFollowMethod ->
+                            performFollowMethodData,
+                            showLiveMethodData
+                        ) { classData, updateFollowViewMethod, performFollowMethod, showLiveMethod ->
                             class_ = class_ {
                                 name = classData.name
                             }
@@ -4955,6 +4988,13 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                 parameters = MethodKt.parameters {
                                     values.clear()
                                     values.addAll(performFollowMethod.paramTypeNames)
+                                }
+                            }
+                            showLive = method {
+                                name = showLiveMethod.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(showLiveMethod.paramTypeNames)
                                 }
                             }
                         }
@@ -6580,6 +6620,43 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                         "$TAG: ${Configs.PlayerControllerV2.getDescriptor().name} is only available since host version 41.1.0," +
                             " fields are intentionally left unfilled"
                     )
+                }
+
+                colorRingAvatarExtension = colorRingAvatarExtension {
+                    runCatching {
+                        val interceptTurnProfileMethodData = bridge.findMethod {
+                            matcher {
+                                modifiers = Modifier.PUBLIC
+                                returnType = "boolean"
+                                usingStrings {
+                                    add("go to story feed directly", StringMatchType.Equals)
+                                }
+                            }
+                        }.singleOrNull()
+
+                        requireNotNullThen(
+                            interceptTurnProfileMethodData
+                        ) { methodData ->
+                            class_ = class_ {
+                                name = methodData.className
+                            }
+                            interceptTurnProfile = method {
+                                name = methodData.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(methodData.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.ColorRingAvatarExtension.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
                 }
             }
         }

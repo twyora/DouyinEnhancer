@@ -675,6 +675,12 @@ class MainActivity : ComponentActivity() {
                 },
                 onKeepInheritedSpeedChange = {
                     vm.setKeepInheritedSpeed(it)
+                },
+                onBlockStoryTurnProfileChange = {
+                    vm.setBlockStoryTurnProfile(it)
+                },
+                onBlockLiveTurnProfileChange = {
+                    vm.setBlockLiveTurnProfile(it)
                 }
             )
         }

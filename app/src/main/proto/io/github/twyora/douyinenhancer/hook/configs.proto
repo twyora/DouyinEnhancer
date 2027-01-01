@@ -424,6 +424,12 @@ message FeedAvatarPresenter {
   optional Class class = 1;
   optional Method update_follow_view = 2;
   optional Method perform_follow = 3;
+  optional Method show_live = 4;
+}
+
+message ColorRingAvatarExtension {
+  optional Class class = 1;
+  optional Method intercept_turn_profile = 2;
 }
 
 message HeifImage {
@@ -675,6 +681,7 @@ message HookInfo {
   optional PlayerControllerV2 player_controller_v2 = 96;
   optional FeedBellowDescTimePresenter feed_bellow_desc_time_presenter = 97;
   optional VideoItemParams video_item_params = 98;
+  optional ColorRingAvatarExtension color_ring_avatar_extension = 99;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65, 69;
 }
