@@ -28,6 +28,7 @@ class HomeTabBlockConfigProvider(
     val hideHomepagePadHot = configItem(HIDE_HOMEPAGE_PAD_HOT, false)
     val hideHomepageHangout = configItem(HIDE_HOMEPAGE_HANGOUT, false)
     val hideHomepageTablive = configItem(HIDE_HOMEPAGE_TABLIVE, false)
+    val hideHomePageTheater = configItem(HIDE_THEATER, false)
 
     companion object {
         const val BOTTOM_MAIN_SWITCH = "bottom_tab_main_switch"
@@ -49,5 +50,6 @@ class HomeTabBlockConfigProvider(
         const val HIDE_HOMEPAGE_PAD_HOT = "top_tab_hide_homepage_pad_hot"
         const val HIDE_HOMEPAGE_HANGOUT = "top_tab_hide_homepage_hangout"
         const val HIDE_HOMEPAGE_TABLIVE = "top_tab_hide_homepage_tablive"
+        const val HIDE_THEATER = "hide_theater"
     }
 }

@@ -26,7 +26,9 @@ object HomeTopTabHooker : DouyinBaseHooker() {
             config.hideHomepageMediumvideo.value to DouyinPackage.TabNodeModule.TAB_ID_HOMEPAGE_MEDIUMVIDEO,
             config.hideHomepagePadHot.value to DouyinPackage.TabNodeModule.TAB_ID_HOMEPAGE_PAD_HOT,
             config.hideHomepageHangout.value to DouyinPackage.TabNodeModule.TAB_ID_HOMEPAGE_HANGOUT,
-            config.hideHomepageTablive.value to DouyinPackage.TabNodeModule.TAB_ID_HOMEPAGE_TABLIVE
+            config.hideHomepageTablive.value to DouyinPackage.TabNodeModule.TAB_ID_HOMEPAGE_TABLIVE,
+            // #326: Hide the theater tab, untested.
+            config.hideHomePageTheater.value to DouyinPackage.TabNodeModule.TAB_ID_HOMEPAGE_THEATER
         ).filter {
             it.first
         }.map {

@@ -175,6 +175,7 @@
     <string name="top_tab_hide_homepage_pad_hot">Trending</string>
     <string name="top_tab_hide_homepage_hangout">Moments</string>
     <string name="top_tab_hide_homepage_tablive">Live</string>
+    <string name="top_tab_hide_homepage_theater">Theater</string>
 
     <string name="home_tab_block_summary">Hide navigation entries on the top or bottom bar of the home page</string>
 

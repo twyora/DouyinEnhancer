@@ -42,6 +42,7 @@ private fun HomeTabVisibilityContentPreview() {
         HomeTabVisibilityItem("top_tab_hide_homepage_mall", R.string.top_tab_hide_homepage_mall, false),
         HomeTabVisibilityItem("top_tab_hide_homepage_groupon", R.string.top_tab_hide_homepage_groupon, false),
         HomeTabVisibilityItem("top_tab_hide_homepage_tablive", R.string.top_tab_hide_homepage_tablive, false),
+        HomeTabVisibilityItem("top_tab_hide_homepage_theater", R.string.top_tab_hide_homepage_theater, false),
         HomeTabVisibilityItem("top_tab_hide_homepage_pad_hot", R.string.top_tab_hide_homepage_pad_hot, false),
         HomeTabVisibilityItem("top_tab_hide_homepage_nearby", R.string.top_tab_hide_homepage_nearby, false),
         HomeTabVisibilityItem("top_tab_hide_homepage_hangout", R.string.top_tab_hide_homepage_hangout, false),

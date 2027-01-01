@@ -175,6 +175,7 @@
     <string name="top_tab_hide_homepage_pad_hot">热点</string>
     <string name="top_tab_hide_homepage_hangout">经验</string>
     <string name="top_tab_hide_homepage_tablive">直播</string>
+    <string name="top_tab_hide_homepage_theater">Theater</string>
 
     <string name="home_tab_block_summary">隐藏首页顶栏或底栏的导航项</string>
 

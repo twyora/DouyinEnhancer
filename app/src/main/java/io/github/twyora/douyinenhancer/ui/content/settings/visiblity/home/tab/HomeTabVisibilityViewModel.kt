@@ -21,6 +21,7 @@ class HomeTabVisibilityViewModel : ViewModel() {
             hideHomepageMallTop to R.string.top_tab_hide_homepage_mall,
             hideHomepageGroupon to R.string.top_tab_hide_homepage_groupon,
             hideHomepageTablive to R.string.top_tab_hide_homepage_tablive,
+            hideHomePageTheater to R.string.top_tab_hide_homepage_theater,
             hideHomepagePadHot to R.string.top_tab_hide_homepage_pad_hot,
             hideHomepageNearby to R.string.top_tab_hide_homepage_nearby,
             hideHomepageHangout to R.string.top_tab_hide_homepage_hangout,

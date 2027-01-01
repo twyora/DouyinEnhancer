@@ -1440,6 +1440,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
             const val TAB_ID_HOMEPAGE_HANGOUT = "homepage_hangout"
             const val TAB_ID_HOMEPAGE_PAD_HOT = "homepage_pad_hot"
             const val TAB_ID_HOMEPAGE_TABLIVE = "homepage_tablive"
+            const val TAB_ID_HOMEPAGE_THEATER = "homepage_theater"
             const val TAB_ID_HOMEPAGE_GROUPON = "homepage_groupon"
             const val TAB_ID_HOMEPAGE_FAMILIAR = "homepage_familiar"
             const val TAB_ID_HOMEPAGE_FOLLOW = "homepage_follow"
