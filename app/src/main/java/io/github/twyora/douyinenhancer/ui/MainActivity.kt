@@ -655,6 +655,9 @@ class MainActivity : ComponentActivity() {
                 onForceDescTimeVisibleChange = {
                     vm.setForceDescTimeVisible(it)
                 },
+                onRefineIpAttributionChange = {
+                    vm.setRefineIpAttribution(it)
+                },
                 onForceProgressSeekBarVisibleChange = {
                     vm.setForceProgressSeekBarVisible(it)
                 },

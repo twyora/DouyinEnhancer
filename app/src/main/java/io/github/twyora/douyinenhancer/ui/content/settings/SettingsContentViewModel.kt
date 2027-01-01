@@ -93,6 +93,7 @@ class SettingsContentViewModel : ViewModel() {
             preserveAwemeRevision.observe(),
             forceProgressSeekBarVisible.observe(),
             forceDescTimeVisible.observe(),
+            refineIpAttribution.observe(),
             purifyShareLink.observe(),
             blockAutoReplay.observe(),
             blockResumePlayback.observe(),
@@ -106,11 +107,12 @@ class SettingsContentViewModel : ViewModel() {
                 preserveAwemeRevision = values[3],
                 forceProgressSeekBarVisible = values[4],
                 forceDescTimeVisible = values[5],
-                purifyShareLink = values[6],
-                blockAutoReplay = values[7],
-                blockAutoResumePlayback = values[8],
-                keepInheritedSpeed = values[9],
-                toggleAutoPlay = values[10]
+                refineIpAttribution = values[6],
+                purifyShareLink = values[7],
+                blockAutoReplay = values[8],
+                blockAutoResumePlayback = values[9],
+                keepInheritedSpeed = values[10],
+                toggleAutoPlay = values[11]
             )
         }
     }
@@ -178,6 +180,7 @@ class SettingsContentViewModel : ViewModel() {
                     preserveAwemeRevision = preserveAwemeRevision.defValue,
                     forceProgressSeekBarVisible = forceProgressSeekBarVisible.defValue,
                     forceDescTimeVisible = forceDescTimeVisible.defValue,
+                    refineIpAttribution = refineIpAttribution.defValue,
                     purifyShareLink = purifyShareLink.defValue,
                     blockAutoReplay = blockAutoReplay.defValue,
                     toggleAutoPlay = toggleAutoPlay.defValue,
@@ -440,6 +443,10 @@ class SettingsContentViewModel : ViewModel() {
 
     fun setForceDescTimeVisible(enable: Boolean) {
         ConfigManager.feed.forceDescTimeVisible.value = enable
+    }
+
+    fun setRefineIpAttribution(enable: Boolean) {
+        ConfigManager.feed.refineIpAttribution.value = enable
     }
 
     fun setPurifyShareLink(enable: Boolean) {

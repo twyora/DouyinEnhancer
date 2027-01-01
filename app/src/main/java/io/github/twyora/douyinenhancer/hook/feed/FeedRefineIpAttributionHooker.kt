@@ -3,6 +3,7 @@ package io.github.twyora.douyinenhancer.hook.feed
 import com.highcapable.yukihookapi.extension.kavaref.intercept
 import com.highcapable.yukihookapi.hook.core.YukiHookCreator
 import com.highcapable.yukihookapi.hook.log.YLog
+import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.hook.DouyinBaseHooker
 import io.github.twyora.douyinenhancer.hook.HookOnMainProcess
 import io.github.twyora.douyinenhancer.utils.Reflect.getFieldOrNull
@@ -19,6 +20,11 @@ object FeedRefineIpAttributionHooker : DouyinBaseHooker() {
     private val TAG = this::class.simpleName
 
     override fun onHook() {
+        if (!ConfigManager.feed.refineIpAttribution.value) {
+            YLog.info("$TAG: refine IP attribution is disabled, skipping hook")
+            return
+        }
+
         installRefineIpAttributionHook().onFailure { throwable ->
             YLog.error("$TAG: failed to install IP attribution hook", throwable)
         }
