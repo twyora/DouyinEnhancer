@@ -37,11 +37,8 @@ import kotlin.time.measureTimedValue
 import org.erdtman.jcs.JsonCanonicalizer
 import org.json.JSONObject
 import org.luckypray.dexkit.DexKitBridge
-import org.luckypray.dexkit.query.enums.MatchType
 import org.luckypray.dexkit.query.enums.StringMatchType
 import org.luckypray.dexkit.query.enums.UsingType
-import org.luckypray.dexkit.query.matchers.base.AccessFlagsMatcher
-import org.luckypray.dexkit.query.matchers.base.IntRange
 import org.luckypray.dexkit.query.matchers.base.OpCodesMatcher
 import org.luckypray.dexkit.result.FieldUsingType
 
@@ -131,6 +128,14 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val rxObservable = RxObservableModule(hookInfo.rxObservable, classLoader)
     val listenAwemeFilter = ListenAwemeFilterModule(hookInfo.listenAwemeFilter, classLoader)
     val baseListFragmentPanel = BaseListFragmentPanelModule(hookInfo.baseListFragmentPanel, classLoader)
+    val playerController = PlayerControllerModule(hookInfo.playerController, classLoader)
+    val playerControllerV2: PlayerControllerV2Module
+        get() = run {
+            check(hostVersionCode() >= 410101) {
+                "PlayerControllerV2 is only available since host version 41.1.0"
+            }
+            PlayerControllerV2Module(hookInfo.playerControllerV2, classLoader)
+        }
     val videoPlayerStatus = VideoPlayerStatusModule(hookInfo.videoPlayerStatus, classLoader)
     val videoEvent = VideoEventModule(hookInfo.videoEvent, classLoader)
     val cleanModePresenter = CleanModePresenterModule(hookInfo.cleanModePresenter, classLoader)
@@ -147,7 +152,6 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val homeTabDataSourceServer = HomeTabDataSourceServerModule(hookInfo.homeTabDataSourceServer, classLoader)
     val homeTabDataSourceDefault = HomeTabDataSourceDefaultModule(hookInfo.homeTabDataSourceDefault, classLoader)
     val feedAvatarPresenter = FeedAvatarPresenterModule(hookInfo.feedAvatarPresenter, classLoader)
-    val playStatusHelper = PlayStatusHelperModule(hookInfo.playStatusHelper, classLoader)
     val heifImage = HeifImageModule(hookInfo.heifImage, classLoader)
     val heifFrame = HeifFrameModule(hookInfo.heifFrame, classLoader)
     val pinchViewModel = PinchViewModelModule(hookInfo.pinchViewModel, classLoader)
@@ -605,13 +609,6 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
             configs.getCurrentAweme.parameters.valuesListOrNull
         )
 
-        fun canPlayOnVideoReady() = Method(
-            configs.canPlayOnVideoReady.nameOrNull,
-            configs.canPlayOnVideoReady.parameters.valuesListOrNull
-        )
-
-        val mPlayStateHelper get() = Field(configs.mPlayStateHelper.nameOrNull)
-
         fun onVideoPlayerEvent() = Method(
             configs.onVideoPlayerEvent.nameOrNull,
             configs.onVideoPlayerEvent.parameters.valuesListOrNull
@@ -625,6 +622,31 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         fun handlePause() = Method(
             configs.handlePause.nameOrNull,
             configs.handlePause.parameters.valuesListOrNull
+        )
+    }
+
+    class PlayerControllerModule internal constructor(private val configs: Configs.PlayerController, private val classLoader: ClassLoader) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun tryResumePlay() = Method(
+            configs.tryResumePlay.nameOrNull,
+            configs.tryResumePlay.parameters.valuesListOrNull
+        )
+    }
+
+    class PlayerControllerV2Module internal constructor(
+        private val configs: Configs.PlayerControllerV2,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun tryResumePlay() = Method(
+            configs.tryResumePlay.nameOrNull,
+            configs.tryResumePlay.parameters.valuesListOrNull
         )
     }
 
@@ -1480,22 +1502,6 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
             configs.performFollow.nameOrNull,
             configs.performFollow.parameters.valuesListOrNull
         )
-    }
-
-    class PlayStatusHelperModule internal constructor(private val configs: Configs.PlayStatusHelper, private val classLoader: ClassLoader) {
-        val selfClass by weak {
-            configs.class_.nameOrNull?.toClass(classLoader)
-        }
-
-        val playStatus get() = Field(configs.playStatus.nameOrNull)
-
-        companion object {
-            // const val PLAY_STATUS_IDLE = 0
-            // const val PLAY_STATUS_PREPARING = 1
-            // const val PLAY_STATUS_PLAYING = 2
-            const val PLAY_STATUS_PAUSED = 3
-            // const val PLAY_STATUS_COMPLETED = 4
-        }
     }
 
     class HeifImageModule internal constructor(private val configs: Configs.HeifImage, private val classLoader: ClassLoader) {
@@ -3945,60 +3951,6 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                 }
                             }.singleOrNull()
                         }
-
-                        val canPlayOnVideoReadyMethodData = baseListFragmentPanelClassData?.let {
-                            bridge.findMethod {
-                                searchClasses = listOf(it)
-                                matcher {
-                                    modifiers(
-                                        AccessFlagsMatcher().apply {
-                                            modifiers = Modifier.PUBLIC
-                                            matchType = MatchType.Equals
-                                        }
-                                    )
-                                    returnType = "boolean"
-                                    usingNumbers {
-                                        add(1)
-                                    }
-                                    opNames(listOf("const/4", "return"), opCodeSize = IntRange(2))
-                                    callerMethods {
-                                        add {
-                                            usingStrings {
-                                                add("handleTextureAvailable", StringMatchType.Equals)
-                                                add("BaseListFragmentPanel", StringMatchType.Equals)
-                                            }
-                                        }
-                                    }
-                                }
-                            }.singleOrNull()
-                        }
-
-                        val mPlayStateHelperFieldData = baseListFragmentPanelClassData?.let {
-                            bridge.findField {
-                                searchClasses = listOf(it)
-                                matcher {
-                                    modifiers = Modifier.PUBLIC
-                                    type {
-                                        modifiers = Modifier.PUBLIC or Modifier.FINAL
-                                        fields {
-                                            add {
-                                                modifiers = Modifier.PUBLIC
-                                                type = "int"
-                                                readMethods {
-                                                    add {
-                                                        declaredClass = it.name
-                                                        usingStrings {
-                                                            add("onNetStateChangeEvent")
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }.singleOrNull()
-                        }
-
                         requireAllNotNullThen(
                             baseListFragmentPanelClassData,
                             handleDoubleClickMethodData,
@@ -4006,9 +3958,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             getCurrentAwemeMethodData,
                             onVideoPlayerEventMethodData,
                             handleBigDiggViewClickMethodData,
-                            handlePauseMethodData,
-                            canPlayOnVideoReadyMethodData,
-                            mPlayStateHelperFieldData
+                            handlePauseMethodData
                         ) {
                                 classData,
                                 handleDoubleClickMethod,
@@ -4016,9 +3966,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                 getCurrentAwemeMethod,
                                 onVideoPlayerEventMethod,
                                 handleBigDiggViewClickMethod,
-                                handlePauseMethod,
-                                canPlayOnVideoReadyMethod,
-                                mPlayStateHelperField
+                                handlePauseMethod
                             ->
                             class_ = class_ {
                                 name = classData.name
@@ -4065,16 +4013,6 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                     values.addAll(handlePauseMethod.paramTypeNames)
                                 }
                             }
-                            canPlayOnVideoReady = method {
-                                name = canPlayOnVideoReadyMethod.methodName
-                                parameters = MethodKt.parameters {
-                                    values.clear()
-                                    values.addAll(canPlayOnVideoReadyMethod.paramTypeNames)
-                                }
-                            }
-                            mPlayStateHelper = field {
-                                name = mPlayStateHelperField.name
-                            }
                         }
 
                         this@apply.videoPlayerStatus = videoPlayerStatus {
@@ -4106,38 +4044,6 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                     populateFailedMsg.format(
                                         TAG,
                                         Configs.VideoPlayerStatus.getDescriptor().name
-                                    ),
-                                    it
-                                )
-                            }
-                        }
-                        this@apply.playStatusHelper = playStatusHelper {
-                            runCatching {
-                                val playStatusHelperClassData = mPlayStateHelperFieldData.type
-                                val playStatusFieldData = bridge.findField {
-                                    searchClasses = listOf(playStatusHelperClassData)
-                                    matcher {
-                                        modifiers = Modifier.PUBLIC
-                                        type = "int"
-                                    }
-                                }.singleOrNull()
-
-                                requireAllNotNullThen(
-                                    playStatusHelperClassData,
-                                    playStatusFieldData
-                                ) { classData, playStatusField ->
-                                    class_ = class_ {
-                                        name = classData.name
-                                    }
-                                    playStatus = field {
-                                        name = playStatusField.name
-                                    }
-                                }
-                            }.onFailure {
-                                YLog.error(
-                                    populateFailedMsg.format(
-                                        TAG,
-                                        Configs.PlayStatusHelper.getDescriptor().name
                                     ),
                                     it
                                 )
@@ -6462,6 +6368,127 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                             it
                         )
                     }
+                }
+
+                // The texture-resume wrapper follows the 41.1.0 player controller refactor (which
+                // also introduced PlayerControllerV2). Before 41.1.0 it took (startTime, aweme)
+                // and returned a status code that callers only passed to playback monitoring;
+                // afterward it takes (aweme, startTime, scene) and returns void, because
+                // monitoring moved into the controller and the scene argument distinguishes
+                // foreground resume from texture restore.
+                playerController = playerController {
+                    runCatching {
+                        val tryResumePlayMethodData = bridge.findMethod {
+                            matcher {
+                                modifiers = Modifier.PUBLIC or Modifier.FINAL
+                                usingStrings {
+                                    add("try_play_ui", StringMatchType.Equals)
+                                }
+                                callerMethods {
+                                    add {
+                                        returnType = "void"
+                                        usingStrings {
+                                            add("onTextureAvailable", StringMatchType.Equals)
+                                            add("tryResumePlay", StringMatchType.Equals)
+                                        }
+                                    }
+                                }
+                                // The try-play wrapper sits beside the resume wrapper and shares
+                                // the same texture handler caller, so only matching the wrapper
+                                // that invokes the resume implementation keeps the two apart.
+                                invokeMethods {
+                                    add {
+                                        usingStrings {
+                                            add("tryResumePlay", StringMatchType.Equals)
+                                        }
+                                    }
+                                }
+                            }
+                        }.singleOrNull()
+
+                        requireNotNullThen(
+                            tryResumePlayMethodData
+                        ) { methodData ->
+                            class_ = class_ {
+                                name = methodData.className
+                            }
+                            tryResumePlay = method {
+                                name = methodData.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(methodData.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.PlayerController.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                if (hostVersionCode >= 410101L) {
+                    playerControllerV2 = playerControllerV2 {
+                        runCatching {
+                            val tryResumePlayMethodData = bridge.findMethod {
+                                matcher {
+                                    modifiers = Modifier.PUBLIC or Modifier.FINAL
+                                    usingStrings {
+                                        add("try_play_ui", StringMatchType.Equals)
+                                    }
+                                    callerMethods {
+                                        add {
+                                            returnType = "java.lang.Object"
+                                            usingStrings {
+                                                add("tryResumePlay", StringMatchType.Equals)
+                                            }
+                                        }
+                                    }
+                                    // V2 dispatches both wrappers from the same async task;
+                                    // only the resume wrapper invokes the resume implementation.
+                                    invokeMethods {
+                                        add {
+                                            usingStrings {
+                                                add("tryResumePlay", StringMatchType.Equals)
+                                            }
+                                        }
+                                    }
+                                }
+                            }.singleOrNull()
+
+                            requireNotNullThen(
+                                tryResumePlayMethodData
+                            ) { methodData ->
+                                class_ = class_ {
+                                    name = methodData.className
+                                }
+                                tryResumePlay = method {
+                                    name = methodData.methodName
+                                    parameters = MethodKt.parameters {
+                                        values.clear()
+                                        values.addAll(methodData.paramTypeNames)
+                                    }
+                                }
+                            }
+                        }.onFailure {
+                            YLog.error(
+                                populateFailedMsg.format(
+                                    TAG,
+                                    Configs.PlayerControllerV2.getDescriptor().name
+                                ),
+                                it
+                            )
+                        }
+                    }
+                } else {
+                    YLog.warn(
+                        "$TAG: ${Configs.PlayerControllerV2.getDescriptor().name} is only available since host version 41.1.0," +
+                            " fields are intentionally left unfilled"
+                    )
                 }
             }
         }
