@@ -1538,6 +1538,11 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
             configs.performFollow.nameOrNull,
             configs.performFollow.parameters.valuesListOrNull
         )
+
+        fun showLive() = Method(
+            configs.showLive.nameOrNull,
+            configs.showLive.parameters.valuesListOrNull
+        )
     }
 
     class ColorRingAvatarExtensionModule internal constructor(
@@ -4949,12 +4954,25 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                 }
                             }.singleOrNull()
                         }
+                        val showLiveMethodData = feedAvatarPresenterClassData?.let {
+                            bridge.findMethod {
+                                searchClasses = listOf(it)
+                                matcher {
+                                    modifiers = Modifier.PUBLIC or Modifier.FINAL
+                                    params {
+                                        add("com.ss.android.ugc.aweme.profile.model.User")
+                                    }
+                                    returnType = "boolean"
+                                }
+                            }.singleOrNull()
+                        }
 
                         requireAllNotNullThen(
                             feedAvatarPresenterClassData,
                             updateFollowViewMethodData,
-                            performFollowMethodData
-                        ) { classData, updateFollowViewMethod, performFollowMethod ->
+                            performFollowMethodData,
+                            showLiveMethodData
+                        ) { classData, updateFollowViewMethod, performFollowMethod, showLiveMethod ->
                             class_ = class_ {
                                 name = classData.name
                             }
@@ -4970,6 +4988,13 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                 parameters = MethodKt.parameters {
                                     values.clear()
                                     values.addAll(performFollowMethod.paramTypeNames)
+                                }
+                            }
+                            showLive = method {
+                                name = showLiveMethod.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(showLiveMethod.paramTypeNames)
                                 }
                             }
                         }

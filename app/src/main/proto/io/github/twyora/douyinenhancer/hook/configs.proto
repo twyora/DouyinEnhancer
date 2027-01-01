@@ -424,6 +424,7 @@ message FeedAvatarPresenter {
   optional Class class = 1;
   optional Method update_follow_view = 2;
   optional Method perform_follow = 3;
+  optional Method show_live = 4;
 }
 
 message ColorRingAvatarExtension {
