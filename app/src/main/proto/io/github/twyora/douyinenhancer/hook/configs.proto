@@ -576,6 +576,16 @@ message PlayerControllerV2 {
   optional Method try_resume_play = 2;
 }
 
+message SeriesViewModel {
+  optional Class class = 1;
+  optional Method insert_ad = 2;
+}
+
+message PlayletFeedInsertAdComponent {
+  optional Class class = 1;
+  optional Method insert_ad = 2;
+}
+
 message HookInfo {
   uint64 last_update_time = 1;
   uint32 module_version_code = 2;
@@ -661,6 +671,8 @@ message HookInfo {
   optional MainPageBottomSpaceHelper main_page_bottom_space_helper = 94;
   optional PlayerController player_controller = 95;
   optional PlayerControllerV2 player_controller_v2 = 96;
+  optional SeriesViewModel series_view_model = 97;
+  optional PlayletFeedInsertAdComponent playlet_feed_insert_ad_component = 98;
 
   reserved 13, 18, 32, 35, 36, 38, 39, 40, 55, 64, 65, 69;
 }

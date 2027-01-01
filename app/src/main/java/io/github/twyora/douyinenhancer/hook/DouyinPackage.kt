@@ -183,6 +183,11 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
     val autoPlayViewModelProvider = AutoPlayViewModelProviderModule(hookInfo.autoPlayViewModelProvider, classLoader)
     val mainBottomTabViewNew = MainBottomTabViewNewModule(hookInfo.mainBottomTabViewNew, classLoader)
     val mainPageBottomSpaceHelper = MainPageBottomSpaceHelperModule(hookInfo.mainPageBottomSpaceHelper, classLoader)
+    val seriesViewModel = SeriesViewModelModule(hookInfo.seriesViewModel, classLoader)
+    val playletFeedInsertAdComponent = PlayletFeedInsertAdComponentModule(
+        hookInfo.playletFeedInsertAdComponent,
+        classLoader
+    )
 
     class CommentImageStructModule internal constructor(
         private val configs: Configs.CommentImageStruct,
@@ -1362,6 +1367,34 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
         fun doAdaptation() = Method(
             configs.doAdaptation.nameOrNull,
             configs.doAdaptation.parameters.valuesListOrNull
+        )
+    }
+
+    class SeriesViewModelModule internal constructor(
+        private val configs: Configs.SeriesViewModel,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun insertAd() = Method(
+            configs.insertAd.nameOrNull,
+            configs.insertAd.parameters.valuesListOrNull
+        )
+    }
+
+    class PlayletFeedInsertAdComponentModule internal constructor(
+        private val configs: Configs.PlayletFeedInsertAdComponent,
+        private val classLoader: ClassLoader
+    ) {
+        val selfClass by weak {
+            configs.class_.nameOrNull?.toClass(classLoader)
+        }
+
+        fun insertAd() = Method(
+            configs.insertAd.nameOrNull,
+            configs.insertAd.parameters.valuesListOrNull
         )
     }
 
@@ -6251,7 +6284,7 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                                     add {
                                         descriptor =
                                             "Landroidx/lifecycle/ViewModelProviders;->of(Landroidx/fragment/app/FragmentActivity;)" +
-                                            "Landroidx/lifecycle/ViewModelProvider;"
+                                                "Landroidx/lifecycle/ViewModelProvider;"
                                     }
                                 }
                             }
@@ -6490,6 +6523,104 @@ class DouyinPackage(private val classLoader: ClassLoader, context: Context) {
                         "$TAG: ${Configs.PlayerControllerV2.getDescriptor().name} is only available since host version 41.1.0," +
                             " fields are intentionally left unfilled"
                     )
+                }
+
+                seriesViewModel = seriesViewModel {
+                    runCatching {
+                        val seriesViewModelClassData = bridge.getClassData(
+                            "com.ss.android.ugc.aweme.playlet.pocket.SeriesViewModel"
+                        )
+                        val insertAdMethodData = seriesViewModelClassData?.let { classData ->
+                            bridge.findMethod {
+                                searchClasses = listOf(classData)
+                                matcher {
+                                    modifiers = Modifier.PUBLIC or Modifier.FINAL
+                                    returnType = "int"
+                                    params {
+                                        add("int")
+                                        add("com.ss.android.ugc.aweme.feed.model.Aweme")
+                                        add("boolean")
+                                        add("boolean")
+                                    }
+                                }
+                            }.singleOrNull()
+                        }
+
+                        requireAllNotNullThen(
+                            seriesViewModelClassData,
+                            insertAdMethodData
+                        ) { classData, methodData ->
+                            class_ = class_ {
+                                name = classData.name
+                            }
+                            insertAd = method {
+                                name = methodData.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(methodData.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.SeriesViewModel.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
+                }
+
+                playletFeedInsertAdComponent = playletFeedInsertAdComponent {
+                    runCatching {
+                        val playletFeedInsertAdComponentClassData = bridge.getClassData(
+                            "com.ss.android.ugc.aweme.playlet.commonfeed.PlayletFeedInsertAdComponent"
+                        )
+                        val insertAdMethodData = playletFeedInsertAdComponentClassData?.let { classData ->
+                            bridge.findMethod {
+                                searchClasses = listOf(classData)
+                                matcher {
+                                    modifiers = Modifier.PUBLIC or Modifier.FINAL
+                                    returnType = "void"
+                                    params {
+                                        add("com.ss.android.ugc.aweme.feed.model.Aweme")
+                                        add("java.lang.String")
+                                    }
+                                    usingStrings {
+                                        add(
+                                            "insertAd()",
+                                            StringMatchType.Contains
+                                        )
+                                    }
+                                }
+                            }.singleOrNull()
+                        }
+
+                        requireAllNotNullThen(
+                            playletFeedInsertAdComponentClassData,
+                            insertAdMethodData
+                        ) { classData, methodData ->
+                            class_ = class_ {
+                                name = classData.name
+                            }
+                            insertAd = method {
+                                name = methodData.methodName
+                                parameters = MethodKt.parameters {
+                                    values.clear()
+                                    values.addAll(methodData.paramTypeNames)
+                                }
+                            }
+                        }
+                    }.onFailure {
+                        YLog.error(
+                            populateFailedMsg.format(
+                                TAG,
+                                Configs.PlayletFeedInsertAdComponent.getDescriptor().name
+                            ),
+                            it
+                        )
+                    }
                 }
             }
         }
